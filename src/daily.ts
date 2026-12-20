@@ -1,3 +1,4 @@
+import { BUILD_FEATURES } from './build-config';
 import { buildLevel, type BuiltLevel, type ScriptureAttribution } from './game/build';
 import { LEVELS, type LevelFile, type Question } from './game/levels';
 import { tokenize } from './game/chunk';
@@ -6,9 +7,6 @@ import {
   type TranslationKey,
 } from './translation-config';
 import type { YouVersionPassage, YouVersionTranslation } from './youversion';
-import { BUILD_FEATURES } from './build-config';
-import { isLocalTranslation } from './local-bible';
-import { fetchOfflineDailyVerse, localDailyDate } from './offline-daily';
 
 export interface DailyVerse {
   date: string;
@@ -32,7 +30,7 @@ export function currentPacificDate(now = new Date()): string {
 }
 
 export function currentDailyDate(now = new Date()): string {
-  return BUILD_FEATURES.offline ? localDailyDate(now) : currentPacificDate(now);
+  return currentPacificDate(now);
 }
 
 function isDailyVerse(value: unknown): value is DailyVerse {
@@ -55,10 +53,7 @@ export async function fetchDailyVerse(
   translation: TranslationKey,
   signal?: AbortSignal,
 ): Promise<DailyVerse> {
-  if (BUILD_FEATURES.offline) {
-    if (!isLocalTranslation(translation)) throw new Error('This edition is not available offline.');
-    return fetchOfflineDailyVerse(translation, signal);
-  }
+  if (BUILD_FEATURES.offline) throw new Error('Daily Verse requires the website.');
   const params = new URLSearchParams({ translation });
   const response = await fetch(`/api/daily-verse?${params}`, {
     method: 'GET',

@@ -9,9 +9,7 @@ Two editions, both public domain, both from eBible.org verse-per-line files:
 Each directory holds one `<BOOK>.json` per book of the 66-book canon plus an
 `index.json` catalogue (book order, localized titles, highest verse number per
 chapter, and any verse numbers the edition skips). The app's Pick a Verse
-picker and passage reader load these directly — on the web site, and inside
-the offline App Store build — so no request ever leaves the device for these
-two editions. The Worker reads the same CUV files for Daily Verse.
+picker and passage reader load these files directly from the site. The Worker reads the same CUV files for Daily Verse.
 
     python3 scripts/build_bible_assets.py                 # download + rebuild both
     python3 scripts/build_bible_assets.py --edition web   # one edition

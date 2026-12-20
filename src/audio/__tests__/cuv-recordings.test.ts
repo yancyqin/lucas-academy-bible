@@ -46,8 +46,8 @@ describe('CUV recording selection', () => {
     expect(recordingsForCuv('耶稣哭了。', ['耶稣哭了。'], catalog)).toBeUndefined();
   });
 
-  it('does not request recordings in the native offline target', () => {
-    vi.stubEnv('VITE_DIST_TARGET', 'ios');
+  it('does not request recordings in the itch build', () => {
+    vi.stubEnv('VITE_DIST_TARGET', 'itch');
     expect(recordingsForCuv('耶稣哭了。', ['耶稣哭了。'], catalog)).toBeUndefined();
   });
 

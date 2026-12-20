@@ -73,7 +73,7 @@ OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ../lucas-academy-media/.conda/bin/python scr
 
 Listen 仅在明确为 CUV、完整经文、逐节文字完全匹配且整段全部有配音时播放 MP3；片段、其他译本、缺少录音及网络失败保留浏览器朗读。
 Stop、切换页面和下一次 Listen 会取消旧播放；文件连续播放失败时，只回退剩余经文。
-Vite 的 `narrationBuild` 插件把配音索引和 MP3 从 itch 及 iOS 离线目标中排除；保留现有离线浏览器朗读。
+Vite 的 `narrationBuild` 插件把配音索引和 MP3 从 itch 离线构建中排除；保留现有离线浏览器朗读。
 
 开 PR 时状态保留为 `reviewed` / `published:false`。合并并部署后，再验证公网文件 SHA、MIME、缓存、CORS 及浏览器播放，然后记录 `published`。
 

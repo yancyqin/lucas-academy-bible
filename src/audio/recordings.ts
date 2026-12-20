@@ -4,8 +4,7 @@ export interface Recording { id: string; text: string; url: string }
 export interface RecordingRelease { enabled: boolean; clips: readonly Recording[] }
 
 export function offlineNarration(): boolean {
-  return BUILD_FEATURES.itchBuild || import.meta.env.VITE_DIST_TARGET === 'ios' ||
-    import.meta.env.VITE_DIST_TARGET === 'itch';
+  return BUILD_FEATURES.itchBuild || import.meta.env.VITE_DIST_TARGET === 'itch';
 }
 
 /** Match complete, consecutive source verses, including collapsed picked ranges. */

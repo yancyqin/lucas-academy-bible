@@ -244,7 +244,7 @@ export default function App() {
   // Pick a Verse is the home tab. The itch build has no tab strip and no
   // picker, so it opens on the Challenge it can actually play.
   const [welcomeTab, setWelcomeTab] = useState<WelcomeTab>(
-    BUILD_FEATURES.target === 'ios' ? 'daily' : pickVerseEnabled ? 'verse' : 'journey',
+    pickVerseEnabled ? 'verse' : 'journey',
   );
   const [verseRequest, setVerseRequest] = useState<VerseRequest>(
     verseLink?.request ?? DEFAULT_VERSE_REQUEST,
@@ -677,35 +677,14 @@ export default function App() {
     setPhase('loading');
 
     try {
-      let daily: BuiltLevel;
-      if (BUILD_FEATURES.target === 'ios') {
-        const [book, chapter, verse] = dailyVerse.passageId.split('.');
-        const distractors = await loadDistractors(
-          translation, { book, chapter: Number(chapter), verse: Number(verse) },
-          verseDifficulty, seed, controller.signal,
-        );
-        daily = buildPickedVerse({
-          passageId: dailyVerse.passageId,
-          reference: dailyVerse.reference,
-          text: dailyVerse.text,
-          attribution: attributionFor(dailyVerse.translation),
-        }, verseDifficulty, seed, distractors);
-      } else {
-        const file = dailyLevelFile(tokenize(dailyVerse.text).length);
-        let distractor;
-        if (file.policy.distractorsPerSection > 0) {
-          const distractorId =
-            dailyVerse.passageId === 'PSA.23.1' ? 'JHN.1.1' : 'PSA.23.1';
-          distractor = await fetchBiblePassage(
-            translation,
-            distractorId,
-            controller.signal,
-          );
+      const file = dailyLevelFile(tokenize(dailyVerse.text).length);
+      let distractor;
+      if (file.policy.distractorsPerSection > 0) {
+        const distractorId = dailyVerse.passageId === 'PSA.23.1' ? 'JHN.1.1' : 'PSA.23.1';
+        distractor = await fetchBiblePassage(translation, distractorId, controller.signal);
       }
       if (controller.signal.aborted) return;
-      daily = buildDailyVerse(dailyVerse, seed, distractor);
-      }
-      if (controller.signal.aborted) return;
+      const daily = buildDailyVerse(dailyVerse, seed, distractor);
       setLevel(daily.level);
       setBuilt(daily);
       setPlayId((p) => p + 1);
@@ -912,7 +891,7 @@ export default function App() {
   // Picked verses carry their difficulty instead of a level number, and the
   // Practice difficulty is what turns the clocks off for them.
   const untimedPhase =
-    gameMode === 'verse' || (gameMode === 'daily' && BUILD_FEATURES.target === 'ios')
+    gameMode === 'verse'
       ? VERSE_MODES[verseDifficulty].untimed
       : practiceRunActive;
   const phaseModeLabel =

@@ -253,10 +253,7 @@ export function certificateFilename(data: Pick<CertificateData, 'practiceMode' |
   return `${appSlug}${mode}-certificate-level-${data.certLevel}.png`;
 }
 
-/**
- * Render the certificate as a PNG and hand it to the user — a download on the
- * web, the share sheet on iOS (see src/platform.ts).
- */
+/** Save a PNG copy of the certificate through the platform adapter. */
 export function downloadCertificate(data: CertificateData): void {
   try {
     const canvas = renderCertificate(data);

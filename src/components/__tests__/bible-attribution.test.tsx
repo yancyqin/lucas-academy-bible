@@ -28,10 +28,9 @@ describe('unified Bible attribution footer', () => {
     });
     expect(footer).toHaveTextContent('Required NIV copyright.');
     expect(footer).toHaveTextContent('Chinese Union Version (CUV)');
-    expect(screen.getByRole('link', { name: 'YouVersion' })).toHaveAttribute(
-      'href',
-      'https://www.bible.com/versions/111',
-    );
+    const source = screen.getByRole('link', { name: 'YouVersion' });
+    expect(source).toHaveAttribute('href', 'https://www.bible.com/versions/111');
+    expect(source).toHaveAttribute('target', '_blank');
+    expect(source).toHaveAttribute('rel', 'noreferrer');
   });
 });
-

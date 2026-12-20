@@ -8,10 +8,8 @@ import { storage as platformStorage } from '../platform';
 
 /**
  * Local progress persistence. Frontend-only: everything lives in the platform
- * storage (localStorage on the web, mirrored to native preferences on iOS —
- * see src/platform.ts). Corrupt or hostile data must never crash the app —
- * `loadProgress` always returns a valid object, resetting to defaults when
- * parsing/validation fails.
+ * storage (localStorage with a fallback in src/platform.ts). If parsing or
+ * validation fails, `loadProgress` returns the default progress.
  */
 
 const STORAGE_KEY = 'lucas-bible-sequence:v1';
