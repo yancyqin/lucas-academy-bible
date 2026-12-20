@@ -3,8 +3,8 @@
  *
  *   web  (default) — the Cloudflare Worker site: every tab, every translation.
  *   itch            — itch.io HTML5 upload: no API, WEB Challenge only, no footer.
- *   ios             — the Capacitor App Store build: fully offline. Challenge
- *                     and Pick a Verse in the bundled WEB + CUV editions,
+ *   ios             — the Capacitor App Store build: fully offline. Daily Verse,
+ *                     Challenge and Pick a Verse in bundled WEB + CUV editions,
  *                     public-domain attribution footer kept.
  *
  * `VITE_ITCH_BUILD=true` is still honoured as an alias for `itch` so older
@@ -20,7 +20,7 @@ export interface BuildFeatures {
   itchBuild: boolean;
   /** True when the build must never call `/api/*` (no Worker behind it). */
   offline: boolean;
-  /** Daily Verse, Daily Scrabble and Word Search — all need the Worker. */
+  /** Daily Verse: local daily rotation on iOS; the Worker selection on web. */
   dailyVerse: boolean;
   /** Pick a Verse: bundled WEB + CUV work offline; licensed editions need the API. */
   pickVerse: boolean;
@@ -52,7 +52,7 @@ export function buildFeatures(
     target,
     itchBuild: target === 'itch',
     offline,
-    dailyVerse: !offline,
+    dailyVerse: target !== 'itch',
     pickVerse: target !== 'itch',
     licensedTranslations: !offline,
     localTranslations: target !== 'itch',
@@ -64,6 +64,9 @@ export function buildFeatures(
 }
 
 export const BUILD_FEATURES = buildFeatures(import.meta.env);
+
+/** Short interface name; the App Store title adds the publisher name. */
+export const APP_NAME = BUILD_FEATURES.target === 'itch' ? 'Bible Sequence' : 'Bible Memory';
 
 /** The public web edition, where a shared Pick a Verse link is played. */
 export const PUBLIC_SITE_URL = 'https://bible.lucasacademy.org/';

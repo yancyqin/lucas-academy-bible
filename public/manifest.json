@@ -1,12 +1,12 @@
 {
-  "name": "Lucas Academy — Bible Sequence",
-  "short_name": "Bible Sequence",
+  "name": "Bible Memory | Lucas Academy",
+  "short_name": "Bible Memory",
   "description": "A calm scripture memory game from Lucas Academy.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6efe0",
-  "theme_color": "#f6efe0",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
   "icons": [
     {
       "src": "/favicon.svg",

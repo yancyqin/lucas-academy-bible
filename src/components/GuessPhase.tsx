@@ -9,11 +9,8 @@ interface GuessPhaseProps {
   chinese: boolean;
   sound: SoundEngine;
   announce: (message: string, assertive?: boolean) => void;
-  onPlayAgain: () => void;
-  onDone: () => void;
+  onComplete: (mistakes: number) => void;
 }
-
-const pct = (part: number, whole: number) => (whole === 0 ? 0 : Math.round((part / whole) * 100));
 
 const TEXT = {
   en: {
@@ -26,21 +23,6 @@ const TEXT = {
     choices: 'Choices',
     wrong: 'Not that one. Try again.',
     done: { words: 'You guessed the whole passage!', letters: 'Every word is complete!' },
-    units: { words: 'words guessed', letters: 'letters guessed' },
-    guesses: 'guesses',
-    firstTry: (n: number, total: number) => `right on the first try (${pct(n, total)}%)`,
-    legend: ['First try', 'Second try', 'Three or more'],
-    given: 'Given as context',
-    insight: {
-      words:
-        'The words before were your clues. Whatever you got on the first try was predictable from context: ' +
-        'that is redundancy. Learning to make this guess is how an AI learns language.',
-      letters:
-        'Letters you got on the first try were predictable: that is redundancy. Claude Shannon played this ' +
-        'same game and found that about half of English is.',
-    },
-    again: 'Play again',
-    another: 'Pick another verse',
     option: (o: string) => `Choice: ${o}`,
   },
   zh: {
@@ -53,17 +35,6 @@ const TEXT = {
     choices: '选项',
     wrong: '不是这个，再猜一次。',
     done: { words: '整段经文猜完了！', letters: '每个词都补全了！' },
-    units: { words: '个词', letters: '个字' },
-    guesses: '次猜测',
-    firstTry: (n: number, total: number) => `个一次猜中（${pct(n, total)}%）`,
-    legend: ['一次猜中', '猜了两次', '三次以上'],
-    given: '给出的上下文',
-    insight: {
-      words: '前面的词就是线索。一次就猜中的词，能从上下文猜到，这就是冗余。AI 学说话，练的就是这个猜法。',
-      letters: '一次就猜中的字，是你本来就能猜到的部分，这就是冗余。香农用同样的游戏，算出英文大约一半是冗余。',
-    },
-    again: '再猜一次',
-    another: '换一节经文',
     option: (o: string) => `选项：${o}`,
   },
 };
@@ -81,8 +52,7 @@ export function GuessPhase({
   chinese,
   sound,
   announce,
-  onPlayAgain,
-  onDone,
+  onComplete,
 }: GuessPhaseProps) {
   const t = chinese ? TEXT.zh : TEXT.en;
   const kind = game.kind;
@@ -93,9 +63,9 @@ export function GuessPhase({
   const [shaking, setShaking] = useState<string | null>(null);
   const shakeTimer = useRef<number | undefined>(undefined);
   const streak = useRef(0);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const resolved = useRef(false);
+  const verseRef = useRef<HTMLParagraphElement>(null);
   const blankRef = useRef<HTMLSpanElement>(null);
-  const playRef = useRef<HTMLElement>(null);
 
   // Where each step's units start in the flat list of tries.
   const offsets: number[] = [];
@@ -104,30 +74,25 @@ export function GuessPhase({
     offsets.push(totalUnits);
     totalUnits += s.units.length;
   }
-  const complete = stepIndex >= game.steps.length;
-  const step = complete ? null : game.steps[stepIndex];
+  const step = game.steps[stepIndex];
   const unit = step ? step.units[unitIndex] : null;
   const shownTokens = step ? step.tokenIndex : game.tokens.length;
   const stepByToken = new Map(game.steps.map((s, i) => [s.tokenIndex, i]));
   const given = new Set(game.given);
-  const tally = tallyGuesses(tries);
 
   useEffect(() => () => window.clearTimeout(shakeTimer.current), []);
 
-  // Keep the word being guessed in sight, just above the choices, however long
-  // the passage has grown. The choices are pinned to the bottom of the card
-  // while it scrolls, so their top edge is where the readable part ends.
+  // Only the growing passage scrolls. The heading and choices stay in place.
   useLayoutEffect(() => {
-    const card = cardRef.current;
+    const verse = verseRef.current;
     const blank = blankRef.current;
-    const play = playRef.current;
-    if (!card || !blank || !play) return;
-    const overflow = blank.getBoundingClientRect().bottom - (play.getBoundingClientRect().top - 12);
-    if (overflow > 0) card.scrollTop += overflow;
+    if (!verse || !blank) return;
+    const overflow = blank.getBoundingClientRect().bottom - (verse.getBoundingClientRect().bottom - 8);
+    if (overflow > 0) verse.scrollTop += overflow;
   }, [stepIndex]);
 
   const choose = (value: string) => {
-    if (!step || !unit || missed.includes(value)) return;
+    if (resolved.current || !step || !unit || missed.includes(value)) return;
     sound.resume();
     if (value !== unit.answer) {
       streak.current = 0;
@@ -141,6 +106,17 @@ export function GuessPhase({
       return;
     }
     const used = missed.length + 1;
+    const finishesGame = unitIndex + 1 === step.units.length && stepIndex + 1 === game.steps.length;
+    if (finishesGame) {
+      // The parent swaps straight to the success screen. Never render a
+      // completed guessing board, even for one commit before that swap.
+      resolved.current = true;
+      const tally = tallyGuesses([...tries, used]);
+      onComplete(tally.guesses - tally.units);
+      sound.playComplete();
+      announce(t.done[kind], true);
+      return;
+    }
     streak.current = used === 1 ? streak.current + 1 : 1;
     setTries((list) => [...list, used]);
     setMissed([]);
@@ -151,15 +127,9 @@ export function GuessPhase({
       return;
     }
     setUnitIndex(0);
-    const next = stepIndex + 1;
-    setStepIndex(next);
-    if (next >= game.steps.length) {
-      sound.playComplete();
-      announce(t.done[kind], true);
-    } else {
-      sound.playCorrect(Math.min(streak.current, 6));
-      announce(step.word);
-    }
+    setStepIndex(stepIndex + 1);
+    sound.playCorrect(Math.min(streak.current, 6));
+    announce(step.word);
   };
 
   // On a laptop, 1–4 pick a choice, and typing a letter picks the choice that is that letter.
@@ -246,34 +216,38 @@ export function GuessPhase({
     );
   };
 
+  const passage = (
+    <p
+      ref={verseRef}
+      className={`guess__verse scripture ${chinese ? 'guess__verse--cjk' : ''}`}
+      aria-label={t.prompt[kind]}
+    >
+      {game.tokens.slice(0, shownTokens).map(renderShown)}
+      {renderCurrent()}
+    </p>
+  );
+
   return (
     <main
       className="stage stage--fit stage--guess"
       role="region"
       aria-label={`${t.eyebrow[kind]}: ${reference}`}
     >
-      <div className="card guess" ref={cardRef}>
+      <div className="card guess">
         <div className="guess__heading">
           <div>
             <p className="eyebrow">{t.eyebrow[kind]}</p>
             <h1 className="guess__reference">{reference}</h1>
           </div>
-          {!complete && (
-            <span className="guess__progress">{t.progress[kind](tries.length + 1, totalUnits)}</span>
-          )}
+          <span className="guess__progress" aria-label={t.progress[kind](tries.length + 1, totalUnits)}>
+            {tries.length + 1} / {totalUnits}
+          </span>
         </div>
 
-        <p
-          className={`guess__verse scripture ${chinese ? 'guess__verse--cjk' : ''}`}
-          aria-label={complete ? reference : t.prompt[kind]}
-        >
-          {game.tokens.slice(0, shownTokens).map(renderShown)}
-          {renderCurrent()}
-        </p>
+        {passage}
 
         {step && unit && (
-          <section className="guess__play" aria-label={t.prompt[kind]} ref={playRef}>
-            <p className="guess__prompt">{t.prompt[kind]}</p>
+          <section className="guess__play" aria-label={t.prompt[kind]}>
             <div
               className={`guess__options ${kind === 'letters' ? 'guess__options--letters' : ''}`}
               role="group"
@@ -300,33 +274,6 @@ export function GuessPhase({
           </section>
         )}
 
-        {complete && (
-          <section className="guess__summary" role="status">
-            <strong className="guess__done">{t.done[kind]}</strong>
-            <div className="guess__stats">
-              <span><b>{tally.units}</b> {t.units[kind]}</span>
-              <span><b>{tally.guesses}</b> {t.guesses}</span>
-              <span><b>{tally.firstTry}</b> {t.firstTry(tally.firstTry, tally.units)}</span>
-            </div>
-            <div className="guess__legend" aria-hidden="true">
-              {t.legend.map((label, i) => (
-                <span key={label} className={`guess-word ${heat(i + 1)}`}>{label}</span>
-              ))}
-              {kind === 'words' && game.given.length > 0 && (
-                <span className="guess-word guess-word--given">{t.given}</span>
-              )}
-            </div>
-            <p className="guess__insight">{t.insight[kind]}</p>
-            <div className="btn-row">
-              <button type="button" className="btn btn--primary" onClick={onPlayAgain}>
-                {t.again}
-              </button>
-              <button type="button" className="btn btn--ghost" onClick={onDone}>
-                {t.another}
-              </button>
-            </div>
-          </section>
-        )}
       </div>
     </main>
   );

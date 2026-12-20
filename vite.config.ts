@@ -9,7 +9,16 @@ import pkg from './package.json';
 // Distribution targets (web / itch / ios) are selected by VITE_DIST_TARGET —
 // see src/build-config.ts and docs/DISTRIBUTION.md.
 export default defineConfig({
-  plugins: [react(), narrationBuild()],
+  plugins: [react(), narrationBuild(), {
+    name: 'product-name',
+    transformIndexHtml(html) {
+      const itch = process.env.VITE_DIST_TARGET === 'itch' || process.env.VITE_ITCH_BUILD === 'true';
+      if (itch) return html.replaceAll('Bible Memory | Lucas Academy', 'Bible Sequence · Lucas Academy').replaceAll('Bible Memory', 'Bible Sequence');
+      return process.env.VITE_DIST_TARGET === 'ios'
+        ? html.replace(/\s*<link rel="manifest"[^>]*\/>/, '')
+        : html;
+    },
+  }],
   define: {
     // package.json is the single source of the version number.
     __APP_VERSION__: JSON.stringify(pkg.version),

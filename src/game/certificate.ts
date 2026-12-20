@@ -1,11 +1,12 @@
 /**
  * Draw the finish certificate onto a canvas and download it as a PNG — no
- * external libraries. The look mirrors the on-screen certificate: parchment,
- * a gold double border and seal, the level, score, verse reference, the date +
+ * external libraries. The full certificate uses warm white,
+ * a sage double border and seal, the level, score, verse reference, the date +
  * time, and a cursive "Lucas Academy" signature.
  */
 
 import { saveFile } from '../platform';
+import { APP_NAME } from '../build-config';
 
 export interface CertificateData {
   pass: boolean;
@@ -18,15 +19,15 @@ export interface CertificateData {
 }
 
 const C = {
-  parchment: '#f6efe0',
-  ivory: '#fbf6ea',
-  ink: '#2b2620',
-  inkSoft: '#554d40',
-  gold: '#c8a24c',
-  goldDeep: '#a9842f',
-  goldSoft: '#e3ca7f',
-  sage: '#6f9163',
-  navy: '#16233b',
+  parchment: '#fbfaf7',
+  ivory: '#fbfaf7',
+  ink: '#25302f',
+  inkSoft: '#667068',
+  gold: '#98b7a2',
+  goldDeep: '#35634f',
+  goldSoft: '#dbe7de',
+  sage: '#6c8e74',
+  navy: '#263d37',
 };
 
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'PingFang SC', serif";
@@ -137,7 +138,7 @@ export function renderCertificate(data: CertificateData): HTMLCanvasElement {
   ctx.fillStyle = C.goldDeep;
   ctx.font = `700 18px ${SANS}`;
   if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = '4px';
-  ctx.fillText('LUCAS ACADEMY · BIBLE SEQUENCE', cx, 246);
+  ctx.fillText(`LUCAS ACADEMY · ${APP_NAME.toUpperCase()}`, cx, 246);
   if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
 
   // Title
@@ -198,7 +199,7 @@ export function renderCertificate(data: CertificateData): HTMLCanvasElement {
   ctx.font = `400 21px ${SERIF}`;
   const ref = data.reference ? ` — up to ${data.reference}` : '';
   const practice = data.practiceMode ? ' in Practice Mode' : '';
-  const body = `Having studied and restored the Word of God through Level ${data.certLevel} of Bible Sequence${practice}${ref}.`;
+  const body = `Having studied and restored the Word of God through Level ${data.certLevel} of ${APP_NAME}${practice}${ref}.`;
   const lines = wrap(ctx, body, 780);
   let by = barY + 78;
   for (const line of lines) {
@@ -248,7 +249,8 @@ export function renderCertificate(data: CertificateData): HTMLCanvasElement {
 /** File name for a certificate PNG. */
 export function certificateFilename(data: Pick<CertificateData, 'practiceMode' | 'certLevel'>): string {
   const mode = data.practiceMode ? '-practice' : '';
-  return `bible-sequence${mode}-certificate-level-${data.certLevel}.png`;
+  const appSlug = APP_NAME.toLowerCase().replace(/ /g, '-');
+  return `${appSlug}${mode}-certificate-level-${data.certLevel}.png`;
 }
 
 /**

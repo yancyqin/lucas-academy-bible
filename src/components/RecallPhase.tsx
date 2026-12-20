@@ -82,9 +82,6 @@ export function RecallPhase({
           `Verse complete. Now verse ${ev.sectionIndex + 1} of ${state.level.sections.length}.`,
         );
         break;
-      case 'level-complete':
-        announce('Passage restored! Level complete.', true);
-        break;
       case 'undo':
         sound.playClick();
         break;
@@ -119,14 +116,10 @@ export function RecallPhase({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overtime]);
 
-  // Resolve the level once — either cleared (report hearts) or failed (run ends).
+  // Failure keeps its damage feedback; success resolves in the final tap,
+  // without rendering a finished board or waiting for an effect/timer.
   useEffect(() => {
     if (resolved.current) return;
-    if (state.status === 'complete') {
-      resolved.current = true;
-      const id = window.setTimeout(() => onComplete(state.mistakes, state.hearts), 650);
-      return () => window.clearTimeout(id);
-    }
     if (state.status === 'failed') {
       resolved.current = true;
       const id = window.setTimeout(() => onFail(), 700);
@@ -139,7 +132,7 @@ export function RecallPhase({
   useEffect(() => () => window.clearTimeout(wrongTimer.current), []);
 
   const select = (id: string) => {
-    if (state.status !== 'playing') return;
+    if (resolved.current || state.status !== 'playing') return;
     sound.resume();
     const tile = state.bank.find((candidate) => candidate.id === id);
     const isWrong = tile !== undefined && tile.text !== section.correct[state.placed.length];
@@ -160,7 +153,15 @@ export function RecallPhase({
       if (!finishesSection) sound.playCorrect(state.placed.length + 1);
       else if (state.sectionIndex === level.sections.length - 1) sound.playComplete();
     }
-    dispatch({ type: 'select', tileId: id });
+    const action = { type: 'select', tileId: id } as const;
+    const next = recallReducer(state, action);
+    if (next.status === 'complete') {
+      resolved.current = true;
+      onComplete(next.mistakes, next.hearts);
+      announce('Passage restored! Level complete.', true);
+      return;
+    }
+    dispatch(action);
   };
 
   return (

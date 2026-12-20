@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "build": "5",
+  "source": "Unedited native simulator framebuffer captures via xcrun simctl io screenshot --type=jpeg; simulator bundled web assets matched the distribution build.",
+  "alpha": false,
+  "screenshots": [
+    {
+      "file": "screenshots/iphone-6.3-daily-web.jpg",
+      "width": 1206,
+      "height": 2622,
+      "edition": "WEB",
+      "sha256": "00b1678105e9225a0e5e96167fd75c85252ec7120e1da3ecfb8709eeccc286b1"
+    },
+    {
+      "file": "screenshots/ipad-13-daily-cuv.jpg",
+      "width": 2064,
+      "height": 2752,
+      "edition": "CUV",
+      "sha256": "868c221fe7e0cf68ad3080f7689f4a5e8b03fbc79184415b7f27e6699047c404"
+    }
+  ]
+}

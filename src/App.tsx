@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './styles.css';
+import './home.css';
 
 import { getLevelFile, MAX_LEVEL, MIN_LEVEL } from './game/levels';
 import type { BuiltLevel, ScriptureAttribution } from './game/build';
@@ -9,6 +10,7 @@ import { soundEngine } from './audio/sound';
 import { narrator } from './audio/speech';
 
 import { Welcome } from './components/Welcome';
+import { Home } from './components/Home';
 import { StudyPhase } from './components/StudyPhase';
 import { RecallPhase } from './components/RecallPhase';
 import { LevelComplete } from './components/LevelComplete';
@@ -22,7 +24,7 @@ import { DailyWordSearch } from './components/DailyWordSearch';
 import { GuessPhase } from './components/GuessPhase';
 import {
   buildDailyVerse,
-  currentPacificDate,
+  currentDailyDate,
   dailyLevelFile,
   fetchDailyVerse,
   type DailyVerse,
@@ -57,8 +59,11 @@ import {
 import type { DistractorPassage } from './game/distractors';
 import { isCjkText, tokenize } from './game/chunk';
 import { buildGuessGame, type GuessGame, type GuessKind } from './game/guess';
-import { BUILD_FEATURES, shareLinkBase } from './build-config';
+import { APP_NAME, BUILD_FEATURES, PUBLIC_SITE_URL, shareLinkBase } from './build-config';
 import { isLocalTranslation } from './local-bible';
+import { passageShareUrl } from './result-share';
+
+const WelcomeScreen = BUILD_FEATURES.target === 'itch' ? Welcome : Home;
 
 type Phase =
   | 'welcome'
@@ -239,7 +244,7 @@ export default function App() {
   // Pick a Verse is the home tab. The itch build has no tab strip and no
   // picker, so it opens on the Challenge it can actually play.
   const [welcomeTab, setWelcomeTab] = useState<WelcomeTab>(
-    pickVerseEnabled ? 'verse' : 'journey',
+    BUILD_FEATURES.target === 'ios' ? 'daily' : pickVerseEnabled ? 'verse' : 'journey',
   );
   const [verseRequest, setVerseRequest] = useState<VerseRequest>(
     verseLink?.request ?? DEFAULT_VERSE_REQUEST,
@@ -259,16 +264,15 @@ export default function App() {
   const [booksRequest, setBooksRequest] = useState(0);
   const [verseError, setVerseError] = useState('');
   const [dailyVerse, setDailyVerse] = useState<DailyVerse | null>(null);
-  const [dailyLoading, setDailyLoading] = useState(false);
   const [dailyError, setDailyError] = useState('');
   const [dailyRequest, setDailyRequest] = useState(0);
+  const [dailyDate, setDailyDate] = useState(currentDailyDate);
   const [journeyError, setJourneyError] = useState('');
   const [loadingLabel, setLoadingLabel] = useState('');
   const [guess, setGuess] = useState<{
     reference: string;
     text: string;
     attribution: ScriptureAttribution;
-    pool: DistractorPassage[];
     game: GuessGame;
   } | null>(null);
   const [loadedAttribution, setLoadedAttribution] = useState<{
@@ -290,7 +294,26 @@ export default function App() {
     : localTranslationsEnabled && isLocalTranslation(progress.translation)
       ? progress.translation
       : 'WEB';
+  // A cancelled request must not leave a loading flag behind when the user
+  // switches back to an already loaded edition. Readiness belongs to the
+  // selected edition and date, rather than an older request's finally callback.
+  const dailyLoading = !(
+    dailyVerse?.date === dailyDate && dailyVerse.translation.key === translation
+  ) && !dailyError;
   phaseRef.current = phase;
+
+  useEffect(() => {
+    if (!dailyEnabled) return;
+    const update = () => setDailyDate(currentDailyDate());
+    const timer = window.setInterval(update, 30_000);
+    window.addEventListener('focus', update);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [dailyEnabled]);
 
   useEffect(() => {
     soundEngine.setEnabled(soundEnabled);
@@ -379,7 +402,7 @@ export default function App() {
       return undefined;
     }
 
-    const today = currentPacificDate();
+    const today = currentDailyDate();
     if (
       dailyVerse?.date === today &&
       dailyVerse.translation.key === translation
@@ -388,21 +411,20 @@ export default function App() {
     }
 
     const controller = new AbortController();
-    setDailyLoading(true);
     setDailyError('');
     fetchDailyVerse(translation, controller.signal)
-      .then((verse) => setDailyVerse(verse))
+      .then((verse) => {
+        if (!controller.signal.aborted) setDailyVerse(verse);
+      })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setDailyError(error instanceof Error ? error.message : 'Today’s verse could not be loaded.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setDailyLoading(false);
       });
 
     return () => controller.abort();
   }, [
     dailyEnabled,
+    dailyDate,
     dailyRequest,
     dailyVerse?.date,
     dailyVerse?.translation.key,
@@ -613,11 +635,12 @@ export default function App() {
       );
       const pool = await loadDecoyPool(edition, request, seed, controller.signal);
       if (controller.signal.aborted) return;
+      const attribution = attributionFor(passage.translation);
+      setBuilt(buildPickedVerse({ ...passage, attribution }, 'practice', seed));
       setGuess({
         reference: passage.reference,
         text: passage.text,
-        attribution: attributionFor(passage.translation),
-        pool,
+        attribution,
         game: buildGuessGame(passage.text, seed, pool, kind),
       });
       setPlayId((p) => p + 1);
@@ -632,18 +655,6 @@ export default function App() {
       setWelcomeTab('verse');
       setPhase('welcome');
     }
-  };
-
-  /** Same passage, freshly shuffled choices; nothing is fetched again. */
-  const replayGuess = () => {
-    if (soundEnabled) soundEngine.resume();
-    setGuess((current) =>
-      current && {
-        ...current,
-        game: buildGuessGame(current.text, freshSeed(), current.pool, current.game.kind),
-      },
-    );
-    setPlayId((p) => p + 1);
   };
 
   const startDaily = async () => {
@@ -666,19 +677,35 @@ export default function App() {
     setPhase('loading');
 
     try {
-      const file = dailyLevelFile(tokenize(dailyVerse.text).length);
-      let distractor;
-      if (file.policy.distractorsPerSection > 0) {
-        const distractorId =
-          dailyVerse.passageId === 'PSA.23.1' ? 'JHN.1.1' : 'PSA.23.1';
-        distractor = await fetchBiblePassage(
-          translation,
-          distractorId,
-          controller.signal,
+      let daily: BuiltLevel;
+      if (BUILD_FEATURES.target === 'ios') {
+        const [book, chapter, verse] = dailyVerse.passageId.split('.');
+        const distractors = await loadDistractors(
+          translation, { book, chapter: Number(chapter), verse: Number(verse) },
+          verseDifficulty, seed, controller.signal,
         );
+        daily = buildPickedVerse({
+          passageId: dailyVerse.passageId,
+          reference: dailyVerse.reference,
+          text: dailyVerse.text,
+          attribution: attributionFor(dailyVerse.translation),
+        }, verseDifficulty, seed, distractors);
+      } else {
+        const file = dailyLevelFile(tokenize(dailyVerse.text).length);
+        let distractor;
+        if (file.policy.distractorsPerSection > 0) {
+          const distractorId =
+            dailyVerse.passageId === 'PSA.23.1' ? 'JHN.1.1' : 'PSA.23.1';
+          distractor = await fetchBiblePassage(
+            translation,
+            distractorId,
+            controller.signal,
+          );
       }
       if (controller.signal.aborted) return;
-      const daily = buildDailyVerse(dailyVerse, seed, distractor);
+      daily = buildDailyVerse(dailyVerse, seed, distractor);
+      }
+      if (controller.signal.aborted) return;
       setLevel(daily.level);
       setBuilt(daily);
       setPlayId((p) => p + 1);
@@ -723,7 +750,7 @@ export default function App() {
   };
 
   const handleComplete = (mistakes: number, hearts: number) => {
-    if (gameMode === 'daily' || gameMode === 'verse') {
+    if (gameMode === 'daily' || gameMode === 'verse' || gameMode === 'guess') {
       setResult({ stars: computeStars(mistakes, 0), mistakes });
       setPhase('success');
       return;
@@ -849,7 +876,7 @@ export default function App() {
 
   const continueNext = () => {
     narrator.stop();
-    if (gameMode === 'daily' || gameMode === 'verse') {
+    if (gameMode === 'daily' || gameMode === 'verse' || gameMode === 'guess') {
       goWelcome();
       return;
     }
@@ -885,34 +912,40 @@ export default function App() {
   // Picked verses carry their difficulty instead of a level number, and the
   // Practice difficulty is what turns the clocks off for them.
   const untimedPhase =
-    gameMode === 'verse'
+    gameMode === 'verse' || (gameMode === 'daily' && BUILD_FEATURES.target === 'ios')
       ? VERSE_MODES[verseDifficulty].untimed
       : practiceRunActive;
   const phaseModeLabel =
-    gameMode === 'verse'
-      ? VERSE_MODES[verseDifficulty].label
-      : gameMode === 'daily'
-        ? 'Daily Verse'
-        : practiceRunActive && built
-          ? `Practice · Level ${built.level}`
-          : undefined;
+    gameMode === 'guess'
+      ? guess?.game.kind === 'letters'
+        ? 'Guess Letters'
+        : 'Next Word'
+      : gameMode === 'verse'
+        ? VERSE_MODES[verseDifficulty].label
+        : gameMode === 'daily'
+          ? 'Daily Verse'
+          : practiceRunActive && built
+            ? `Practice · Level ${built.level}`
+            : undefined;
+  const verseShareState = {
+    request: verseRequest,
+    translation,
+    difficulty: verseDifficulty,
+    ...(verseGame === 'sequence' ? {} : { game: verseGame }),
+  };
+  const verseResultUrl = verseLinkUrl(verseShareState, PUBLIC_SITE_URL);
   const verseShareUrl =
     typeof window === 'undefined'
       ? ''
       : verseLinkUrl(
-          {
-            request: verseRequest,
-            translation,
-            difficulty: verseDifficulty,
-            ...(verseGame === 'sequence' ? {} : { game: verseGame }),
-          },
+          verseShareState,
           shareLinkBase(BUILD_FEATURES, window.location.href),
         );
 
   return (
     <div
-      className={`app ${phase === 'recall' ? 'app--recall' : 'app--fit'} ${
-        phase === 'welcome' ? 'app--welcome' : ''
+      className={`app app--calm ${phase === 'recall' ? 'app--recall' : 'app--fit'} ${
+        phase === 'welcome' ? BUILD_FEATURES.target === 'itch' ? 'app--welcome' : 'app--home' : ''
       }`}
     >
       <div className="visually-hidden" aria-live="polite" aria-atomic="true">
@@ -929,19 +962,20 @@ export default function App() {
             className="brandbar__title"
             onClick={goWelcome}
             style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-            aria-label="Bible Sequence — go to start screen"
+            aria-label={`${APP_NAME} — go to start screen`}
           >
             <span className="brandbar__mark" aria-hidden="true">
               <BookMark />
             </span>
-            Bible Sequence
+            {APP_NAME}
           </button>
           <SoundToggle enabled={soundEnabled} onToggle={toggleSound} />
         </header>
       )}
 
       {phase === 'welcome' && (
-        <Welcome
+        <WelcomeScreen
+          attribution={activeAttribution}
           soundEnabled={soundEnabled}
           onToggleSound={toggleSound}
           onBegin={startRun}
@@ -956,7 +990,10 @@ export default function App() {
           dailyVerse={dailyVerse}
           dailyLoading={dailyLoading}
           dailyError={dailyError}
-          onRetryDaily={() => setDailyRequest((request) => request + 1)}
+          onRetryDaily={() => {
+            setDailyVerse(null);
+            setDailyRequest((request) => request + 1);
+          }}
           onBeginDaily={startDaily}
           onBeginScrabble={startDailyScrabble}
           onBeginWordSearch={startDailyWordSearch}
@@ -1041,6 +1078,7 @@ export default function App() {
       {phase === 'success' && built && result && (
         <LevelComplete
           level={built}
+          shareUrl={gameMode === 'verse' || gameMode === 'guess' ? verseResultUrl : passageShareUrl(built.passageId, translation)}
           stars={result.stars}
           onListen={() => soundEngine.stopVictory()}
           mistakes={result.mistakes}
@@ -1050,7 +1088,7 @@ export default function App() {
           continueLabel={
             gameMode === 'daily'
               ? 'Done for today'
-              : gameMode === 'verse'
+              : gameMode === 'verse' || gameMode === 'guess'
                 ? 'Pick another verse'
                 : undefined
           }
@@ -1086,8 +1124,7 @@ export default function App() {
           chinese={isCjkText(guess.text)}
           sound={soundEngine}
           announce={announce}
-          onPlayAgain={replayGuess}
-          onDone={goWelcome}
+          onComplete={(mistakes) => handleComplete(mistakes, 0)}
         />
       )}
 

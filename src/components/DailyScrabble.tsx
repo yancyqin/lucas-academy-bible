@@ -6,6 +6,8 @@ import {
   type ScrabbleLetter,
 } from '../game/daily-scrabble';
 import { isCjkText } from '../game/chunk';
+import { ShareButton } from './ShareButton';
+import { passageShareUrl } from '../result-share';
 
 interface DailyScrabbleProps {
   verse: DailyVerse;
@@ -189,9 +191,10 @@ export function DailyScrabble({
         </p>
 
         {complete && (
-          <button type="button" className="btn btn--primary" onClick={onDone}>
-            Done for today
-          </button>
+          <div className="btn-row result-actions">
+            <ShareButton text={`${verse.reference} · Daily Scrabble complete`} url={passageShareUrl(verse.passageId, verse.translation.key)} />
+            <button type="button" className="btn btn--primary" onClick={onDone}>Done for today</button>
+          </div>
         )}
       </div>
     </main>

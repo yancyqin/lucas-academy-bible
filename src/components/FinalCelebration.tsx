@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SoundEngine } from '../audio/sound';
 import { downloadCertificate } from '../game/certificate';
-import { BookMark, DownloadIcon } from './icons';
+import { DownloadIcon } from './icons';
+import { ShareButton } from './ShareButton';
 
 interface FinalCelebrationProps {
   pass: boolean;
@@ -51,19 +52,16 @@ export function FinalCelebration({
   // Cleared nothing (failed the very first level) — no certificate to award.
   if (!hasCert) {
     return (
-      <div className="stage stage--fit" role="region" aria-label="Run over">
-        <div className="card center-col">
-          <div style={{ width: 64, height: 64 }} aria-hidden="true">
-            <BookMark />
-          </div>
+      <div className="stage stage--fit stage--complete" role="region" aria-label="Run over">
+        <div className="card center-col result-panel">
           <p className="eyebrow">Out of hearts</p>
           <h1 className="title-xl" style={{ fontSize: 'clamp(1.8rem, 6vw, 2.6rem)' }}>
             So close — try again!
           </h1>
           <p className="lede" style={{ textAlign: 'center' }}>
-            Clear a level to earn your certificate. Every run starts fresh at Level 0.
+            Clear a level to earn your certificate.
           </p>
-          <div className="btn-row">
+          <div className="btn-row result-actions">
             <button type="button" className="btn btn--primary" onClick={onPlayAgain}>
               Play again
             </button>
@@ -86,74 +84,31 @@ export function FinalCelebration({
       : '';
 
   return (
-    <div className="stage stage--fit" role="region" aria-label="Certificate">
-      <div className={`card certificate center-col ${pass ? 'certificate--gold' : ''}`}>
-        <div className="cert__seal" aria-hidden="true">
-          <div style={{ width: 46, height: 46 }}>
-            <BookMark />
-          </div>
-        </div>
-
-        <p className="cert__kicker">Lucas Academy · Bible Sequence</p>
-        <h1 className="cert__title">Certificate of Scripture Memory</h1>
-
-        {verdict && (
-          <p
-            className={`verdict ${
-              practiceMode ? 'verdict--practice' : 'verdict--pass'
-            }`}
-          >
-            {verdict}
-          </p>
-        )}
-
-        <p className="cert__awarded-to">This certifies that you passed</p>
-        <p className="cert__level">Level {certLevel}</p>
-
-        <div className="score" role="img" aria-label={`Score ${scorePercent} percent of hearts kept`}>
-          <div className="score__bar">
-            <div className="score__fill" style={{ width: `${scorePercent}%` }} />
-          </div>
-          <div className="score__label">
-            {scorePercent}% hearts kept · {clearedCount} {levelWord} cleared
-          </div>
-        </div>
-
-        <p className="cert__body">
-          Having studied and restored the Word of God through{' '}
-          <strong>Level {certLevel}</strong> of Bible Sequence
-          {practiceMode ? (
-            <>
-              {' '}in <strong>Practice Mode</strong>
-            </>
-          ) : null}
-          {reference ? (
-            <>
-              {' '}— up to <em>{reference}</em>
-            </>
-          ) : null}
-          .
+    <div className="stage stage--fit stage--complete" role="region" aria-label="Certificate">
+      <div className="card center-col result-panel result-panel--certificate">
+        <p className="eyebrow verdict">
+          {verdict || 'Certificate earned'}
         </p>
+        <h1 className="cert__level">Level {certLevel}</h1>
+        {reference && <p className="reference">{reference}</p>}
 
-        <div className="cert__rule" aria-hidden="true" />
-        <div className="cert__meta">
-          <span>
-            <span className="cert__meta-label">Awarded</span>
-            <span className="cert__meta-value">{awarded}</span>
-          </span>
-          <span style={{ textAlign: 'right' }}>
-            <span className="cert__meta-label">Issued by</span>
-            <span className="cert__meta-value cert__sig">Lucas Academy</span>
-          </span>
+        <div className="result-panel__metrics">
+          <div className="stat">
+            <div className="stat__num">{scorePercent}%</div>
+            <div className="stat__label">hearts kept</div>
+          </div>
+          <div className="stat">
+            <div className="stat__num">{clearedCount}</div>
+            <div className="stat__label">{levelWord} cleared</div>
+          </div>
         </div>
 
-        <div className="btn-row">
-          <button type="button" className="btn btn--primary" onClick={onPlayAgain}>
-            Play again
-          </button>
+        <div className="btn-row result-actions result-actions--certificate">
+          <ShareButton text={`Challenge · Level ${certLevel} · ${clearedCount} ${levelWord} cleared · ${scorePercent}% hearts kept${practiceMode ? ' · Practice Mode' : ''}${reference ? `\n${reference}` : ''}`} />
           <button
             type="button"
             className="btn btn--ghost"
+            aria-label="Save certificate"
             onClick={() =>
               downloadCertificate({
                 pass,
@@ -169,9 +124,12 @@ export function FinalCelebration({
             <span aria-hidden="true" style={{ display: 'inline-flex' }}>
               <DownloadIcon />
             </span>
-            Download
+            Save
           </button>
-          <button type="button" className="btn btn--ghost" onClick={onHome}>
+          <button type="button" className="btn btn--primary" onClick={onPlayAgain}>
+            Play again
+          </button>
+          <button type="button" className="btn btn--quiet" onClick={onHome}>
             Home
           </button>
         </div>
