@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** web (default) | itch | ios — see docs/DISTRIBUTION.md */
+  /** web (default) | itch */
   readonly VITE_DIST_TARGET?: string;
   /** Legacy alias for VITE_DIST_TARGET=itch. */
   readonly VITE_ITCH_BUILD?: string;

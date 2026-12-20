@@ -52,10 +52,8 @@ describe('WEB narration', () => {
     expect(levelNarrationOptions({ ...level, fragment: true }).webVerses).toBeUndefined();
   });
   it('excludes recordings from offline targets', () => {
-    for (const target of ['ios', 'itch']) {
-      vi.stubEnv('VITE_DIST_TARGET', target);
-      expect(recordingsForWeb('Jesus wept.', ['Jesus wept.'], catalog)).toBeUndefined();
-    }
+    vi.stubEnv('VITE_DIST_TARGET', 'itch');
+    expect(recordingsForWeb('Jesus wept.', ['Jesus wept.'], catalog)).toBeUndefined();
     vi.stubEnv('VITE_DIST_TARGET', 'web');
     features.itchBuild = true;
     expect(recordingsForWeb('Jesus wept.', ['Jesus wept.'], catalog)).toBeUndefined();

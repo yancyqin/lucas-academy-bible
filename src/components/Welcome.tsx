@@ -36,7 +36,7 @@ export interface WelcomeProps {
   onBeginDaily: () => void;
   onBeginScrabble: () => void;
   onBeginWordSearch: () => void;
-  /** Daily content enabled; the native home uses a bundled daily rotation. */
+  /** Whether this build supports Daily Verse. */
   dailyEnabled: boolean;
   /** The Pick a Verse tab (bundled WEB + CUV work offline). */
   pickVerseEnabled: boolean;

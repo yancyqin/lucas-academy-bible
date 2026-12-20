@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Home as NativeWelcome } from '../Home';
+import { Home } from '../Home';
 import type { WelcomeProps } from '../Welcome';
 
 const noop = vi.fn();
@@ -36,10 +36,10 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
-describe('native home', () => {
+describe('home screen', () => {
   it('shows the complete daily verse with one primary action and keeps secondary controls closed', () => {
     const begin = vi.fn();
-    render(<NativeWelcome {...props({ onBeginDaily: begin })} />);
+    render(<Home {...props({ onBeginDaily: begin })} />);
     expect(screen.getByText('Jesus wept.')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Daily Verse' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
@@ -51,7 +51,7 @@ describe('native home', () => {
 
   it('offers daily difficulty including untimed Practice inside the options sheet', () => {
     const change = vi.fn(); const p = props(); p.versePicker.onChangeDifficulty = change;
-    render(<NativeWelcome {...p} />);
+    render(<Home {...p} />);
     const trigger = screen.getByRole('button', { name: 'Practice options' }); trigger.focus();
     fireEvent.click(trigger);
     const sheet = screen.getByRole('dialog', { name: 'Practice options' });
@@ -65,7 +65,7 @@ describe('native home', () => {
 
   it('preserves valid verse ranges and moves game selection out of the picker', () => {
     const change = vi.fn(); const p = props({ activeTab: 'verse' }); p.versePicker.onChangeRequest = change;
-    render(<NativeWelcome {...p} />);
+    render(<Home {...p} />);
     expect(screen.getAllByRole('combobox')).toHaveLength(4);
     const through = screen.getByRole('combobox', { name: 'Through' });
     expect(within(through).queryByRole('option', { name: '24' })).not.toBeInTheDocument();
@@ -80,7 +80,7 @@ describe('native home', () => {
 
   it('keeps sound and privacy reachable in Settings and switches only between bundled editions', () => {
     const select = vi.fn(); const sound = vi.fn();
-    render(<NativeWelcome {...props({ onSelectTranslation: select, onToggleSound: sound })} />);
+    render(<Home {...props({ onSelectTranslation: select, onToggleSound: sound })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Switch to Chinese' }));
     expect(select).toHaveBeenCalledWith('CUV');
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
@@ -92,21 +92,21 @@ describe('native home', () => {
 
   it('does not play yesterday’s or another language’s verse while the selection reloads', () => {
     const p = props({ translation: 'CUV' });
-    const { rerender } = render(<NativeWelcome {...p} />);
+    const { rerender } = render(<Home {...p} />);
     expect(screen.queryByText('Jesus wept.')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Practice verse' })).toBeDisabled();
-    rerender(<NativeWelcome {...props({ dailyVerse: { ...p.dailyVerse!, date: '2026-12-10' } })} />);
+    rerender(<Home {...props({ dailyVerse: { ...p.dailyVerse!, date: '2026-12-10' } })} />);
     expect(screen.getByRole('button', { name: 'Practice verse' })).toBeDisabled();
   });
 
   it('preserves licensed editions and Korean in the shared web home', () => {
     const select = vi.fn();
-    const { rerender } = render(<NativeWelcome {...props({ translationApiEnabled: true, onSelectTranslation: select })} />);
+    const { rerender } = render(<Home {...props({ translationApiEnabled: true, onSelectTranslation: select })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Bible language and translation' }));
     expect(screen.getByRole('combobox', { name: 'Translation' }).querySelector('option[value="NIV"]')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'ko' } });
     expect(select).toHaveBeenCalledWith('KLB');
-    rerender(<NativeWelcome {...props({ translationApiEnabled: true, translation: 'KLB', onSelectTranslation: select })} />);
+    rerender(<Home {...props({ translationApiEnabled: true, translation: 'KLB', onSelectTranslation: select })} />);
     expect(screen.getByRole('combobox', { name: 'Translation' })).toHaveValue('KLB');
     expect(screen.queryByText('KLB · Public domain')).not.toBeInTheDocument();
   });
@@ -114,7 +114,7 @@ describe('native home', () => {
   it('keeps daily word games accessible through options without adding home tabs', () => {
     const choose = vi.fn(); const play = vi.fn();
     const p = props({ activeTab: 'scrabble', translationApiEnabled: true, onSelectTab: choose, onBeginScrabble: play });
-    render(<NativeWelcome {...p} />);
+    render(<Home {...p} />);
     expect(screen.getAllByRole('tab')).toHaveLength(3);
     expect(screen.getByRole('tab', { name: 'Daily Verse' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
@@ -125,7 +125,7 @@ describe('native home', () => {
   });
 
   it('displays the required credit for licensed translations', () => {
-    render(<NativeWelcome {...props({ translationApiEnabled: true, translation: 'NIV', attribution: {
+    render(<Home {...props({ translationApiEnabled: true, translation: 'NIV', attribution: {
       abbreviation: 'NIV', title: 'New International Version', copyright: 'Required NIV copyright.',
       sourceLabel: 'YouVersion', sourceUrl: 'https://www.bible.com/',
     } })} />);

@@ -63,7 +63,7 @@ MP3 为单声道、32 kHz、48 kbps，与 CUV 使用同样的 Safari/iPad 播放
 Listen 点击后才请求当前经文，不预载整套 MP3。只为完整、明确为 WEB 且逐字匹配的段落选择 Louise 文件。
 默认 Challenge 和这 175 节的选经文入口使用仓库内同一份 WEB Classic 原文，保留诗篇标题等原文内容；其他选经文仍走原有 API。译本选择依据稳定 translationKey，再比较全部文字。其他译本不能借用 WEB 录音。
 片段、未配音或缺失经文保留现有浏览器朗读；连续播放失败时，浏览器只接着读剩余经文，并保持英文语言。
-Stop、切换页面和再次 Listen 会取消旧会话。itch 和 iOS 离线构建均排除这批网站录音及索引。
+Stop、切换页面和再次 Listen 会取消旧会话。itch 离线构建排除这批网站录音及索引。
 
 2026-10-09，[PR #5](https://github.com/yancyqin/lucas-academy-bible/pull/5) 已由所有者合并并授权部署，175 节 Louise WEB 录音均已上线并标为 `published`。
 部署代码为 `72bfa85b9d1e3abb1c25e0b06a75250cc2599e99`，Cloudflare 版本为 `707b10ed-2094-44cd-a741-1c534a9d2415`。

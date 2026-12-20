@@ -4,18 +4,14 @@ import react from '@vitejs/plugin-react';
 import { narrationBuild } from './scripts/narration-build';
 import pkg from './package.json';
 
-// Frontend-only static app. Scripture data lives in ../data/verses.json and is
-// imported as a JSON module (see src/data/scripture.ts). No backend/analytics.
-// Distribution targets (web / itch / ios) are selected by VITE_DIST_TARGET —
-// see src/build-config.ts and docs/DISTRIBUTION.md.
+// The website and itch.io build share the game and use different branding.
 export default defineConfig({
   plugins: [react(), narrationBuild(), {
     name: 'product-name',
     transformIndexHtml(html) {
       const itch = process.env.VITE_DIST_TARGET === 'itch' || process.env.VITE_ITCH_BUILD === 'true';
-      if (itch) return html.replaceAll('Bible Memory | Lucas Academy', 'Bible Sequence · Lucas Academy').replaceAll('Bible Memory', 'Bible Sequence');
-      return process.env.VITE_DIST_TARGET === 'ios'
-        ? html.replace(/\s*<link rel="manifest"[^>]*\/>/, '')
+      return itch
+        ? html.replaceAll('Bible Memory | Lucas Academy', 'Bible Sequence · Lucas Academy').replaceAll('Bible Memory', 'Bible Sequence')
         : html;
     },
   }],

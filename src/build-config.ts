@@ -3,15 +3,12 @@
  *
  *   web  (default) — the Cloudflare Worker site: every tab, every translation.
  *   itch            — itch.io HTML5 upload: no API, WEB Challenge only, no footer.
- *   ios             — the Capacitor App Store build: fully offline. Daily Verse,
- *                     Challenge and Pick a Verse in bundled WEB + CUV editions,
- *                     public-domain attribution footer kept.
  *
  * `VITE_ITCH_BUILD=true` is still honoured as an alias for `itch` so older
- * scripts and skills keep working. See docs/DISTRIBUTION.md.
+ * scripts and skills keep working.
  */
 
-export const DIST_TARGETS = ['web', 'itch', 'ios'] as const;
+export const DIST_TARGETS = ['web', 'itch'] as const;
 export type DistTarget = (typeof DIST_TARGETS)[number];
 
 export interface BuildFeatures {
@@ -20,7 +17,7 @@ export interface BuildFeatures {
   itchBuild: boolean;
   /** True when the build must never call `/api/*` (no Worker behind it). */
   offline: boolean;
-  /** Daily Verse: local daily rotation on iOS; the Worker selection on web. */
+  /** Daily Verse uses the Worker on the website. */
   dailyVerse: boolean;
   /** Pick a Verse: bundled WEB + CUV work offline; licensed editions need the API. */
   pickVerse: boolean;
@@ -56,26 +53,20 @@ export function buildFeatures(
     pickVerse: target !== 'itch',
     licensedTranslations: !offline,
     localTranslations: target !== 'itch',
-    // The itch page carries its own attribution; the iOS build keeps the
-    // public-domain (WEB / CUV) line because nothing else in the app says
-    // where the text comes from.
+    // The itch page carries its own attribution.
     translationFooter: target !== 'itch',
   };
 }
 
 export const BUILD_FEATURES = buildFeatures(import.meta.env);
 
-/** Short interface name; the App Store title adds the publisher name. */
+/** The itch release retains its original name. */
 export const APP_NAME = BUILD_FEATURES.target === 'itch' ? 'Bible Sequence' : 'Bible Memory';
 
 /** The public web edition, where a shared Pick a Verse link is played. */
 export const PUBLIC_SITE_URL = 'https://bible.lucasacademy.org/';
 
-/**
- * Base URL for a Pick a Verse share link. A build with no site behind it (the
- * iOS app runs from its own internal address) links to the public web edition
- * instead, so a copied link opens for whoever receives it.
- */
+/** Shared links from an embedded game open the public website. */
 export function shareLinkBase(
   features: Pick<BuildFeatures, 'offline'>,
   currentHref: string,

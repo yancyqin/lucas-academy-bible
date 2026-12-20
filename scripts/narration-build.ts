@@ -14,7 +14,7 @@ export function narrationBuild(): Plugin {
     configResolved(config) {
       const env = { ...loadEnv(config.mode, config.envDir, 'VITE_'), ...process.env };
       const target = env.VITE_DIST_TARGET;
-      offline = target === 'ios' || target === 'itch' || (!target && env.VITE_ITCH_BUILD === 'true');
+      offline = target === 'itch' || (!target && env.VITE_ITCH_BUILD === 'true');
       outDir = resolve(config.root, config.build.outDir);
     },
     resolveId(source) {

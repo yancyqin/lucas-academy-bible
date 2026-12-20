@@ -2,8 +2,7 @@
  * The two public-domain editions the app carries with it — WEB (English) and
  * CUV (中文) — are read straight from bundled per-book files under
  * `public/web/` and `public/cuv/` (built by scripts/build_bible_assets.py).
- * No request leaves the device for them, on the web site or in the offline
- * App Store build. Licensed editions still go through the Worker.
+ * The website serves these directly. Licensed editions use the Worker.
  *
  * The shapes returned here match the Worker's `/api/books` and
  * `/api/passage` responses exactly, so the rest of the app cannot tell where

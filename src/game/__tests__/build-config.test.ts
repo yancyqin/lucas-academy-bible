@@ -40,31 +40,18 @@ describe('build feature flags', () => {
     );
   });
 
-  it('makes the iOS build offline with bundled Pick a Verse and attribution', () => {
-    expect(buildFeatures({ VITE_DIST_TARGET: 'ios' })).toEqual({
-      target: 'ios',
-      itchBuild: false,
-      offline: true,
-      dailyVerse: true,
-      pickVerse: true,
-      licensedTranslations: false,
-      localTranslations: true,
-      translationFooter: true,
-    });
-  });
-
-  it('shares a public link from the offline app and the page address on the web', () => {
+  it('shares a public link from an embedded build and the page address on the web', () => {
     const link = {
       request: { book: 'JHN', chapter: 3, verse: 16, endVerse: 16 },
       translation: 'CUV',
       difficulty: 'normal',
     } as const;
-    const appAddress = 'capacitor://localhost/index.html';
-    expect(shareLinkBase(buildFeatures({ VITE_DIST_TARGET: 'ios' }), appAddress)).toBe(
+    const appAddress = 'https://example.itch.io/index.html';
+    expect(shareLinkBase(buildFeatures({ VITE_DIST_TARGET: 'itch' }), appAddress)).toBe(
       PUBLIC_SITE_URL,
     );
     expect(
-      verseLinkUrl(link, shareLinkBase(buildFeatures({ VITE_DIST_TARGET: 'ios' }), appAddress)),
+      verseLinkUrl(link, shareLinkBase(buildFeatures({ VITE_DIST_TARGET: 'itch' }), appAddress)),
     ).toBe('https://bible.lucasacademy.org/?passage=JHN.3.16&translation=CUV');
     expect(shareLinkBase(buildFeatures({}), 'http://localhost:5188/?x=1')).toBe(
       'http://localhost:5188/?x=1',

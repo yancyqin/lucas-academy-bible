@@ -2,9 +2,7 @@
 
 **Remember the Word. Restore the Verse.**
 
-App Store release **1.0.0 (5)** is owner-tested in TestFlight. Formal submission
-is paused for a different computer. Continue from the [release handoff](docs/app-store/HANDOFF.md)
-and run `npm run ios:preflight` before any Apple upload.
+This repository builds the website and the itch.io edition. The iPhone and iPad project now lives in `yancyqin/app` under `bible-memory/`.
 
 A calm, focused scripture-memory **test**. You get a short, length-scaled timer to
 memorize a passage; when it ends the passage hides and you rebuild it in order by
@@ -86,13 +84,6 @@ and the translation copyright footer while keeping the complete WEB Challenge
 game. Run the personal `$itch-zip` skill to rebuild and validate the
 upload-ready archive.
 
-The iOS App Store build is `npm run build:native` (`VITE_DIST_TARGET=ios`,
-output `dist-native/`): fully offline — Daily Verse, Challenge and Pick a Verse in the
-bundled WEB + CUV editions — wrapped with Capacitor.
-Platform differences (file save, external links, storage) live in
-`src/platform.ts`; the plan and release checklist are in
-[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
-
 Requirements: Node 18+ (developed on Node 20). The main game runs in the browser
 and progress is saved to `localStorage`. A small same-origin Cloudflare Worker
 endpoint powers Daily Verse; there is no login, advertising, or user database.
@@ -124,8 +115,7 @@ is safe. The two public-domain editions never touch the API at all: **WEB
 and CUV ship as per-book files** under `public/web/` and `public/cuv/`
 (`python3 scripts/build_bible_assets.py`; `--index-only` rebuilds just the
 `index.json` catalogues from the book files already on disk, `--edition cuv`
-limits it to one edition). `src/local-bible.ts` reads them in the browser and
-in the offline iOS app alike. Each index also lists the handful of verse
+limits it to one edition). `src/local-bible.ts` reads them directly in the browser. Each index also lists the handful of verse
 numbers an edition genuinely skips, so the picker never offers one.
 
 `DAILY_VERSE_KV` caches the daily selection separately from scripture text. The
