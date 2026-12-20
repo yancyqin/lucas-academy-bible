@@ -1,0 +1,105 @@
+{
+  "recordedAt": "2026-12-20T05:44:30.303214+00:00",
+  "status": "PAUSED_FOR_DIFFERENT_COMPUTER",
+  "appName": "Bible Memory | Lucas Academy",
+  "appRecordId": "6846208396",
+  "bundleId": "org.lucasacademy.biblesequence",
+  "version": "1.0.0",
+  "build": "5",
+  "appStoreConnectBuildId": "95b3dd4e-0590-4347-96da-57a546511cf4",
+  "testFlight": {
+    "status": "Testing",
+    "group": "Owner Testing",
+    "ownerConfirmedTested": true,
+    "ownerAuthorizedFormalReview": true
+  },
+  "appReview": {
+    "submitted": false,
+    "lastObservedStatus": "Prepare for Submission",
+    "lastAttempt": "Add for Review was blocked by validation; Submit for Review was never performed.",
+    "releaseType": "MANUAL",
+    "selectedBuild": "5",
+    "localizations": {
+      "en-US": "Description, keywords and support URL persisted after reload.",
+      "zh-Hans": "Last validation reported missing Description, Keywords and Support URL. At pause the Chinese form was selected and empty; do not assume earlier fills saved."
+    },
+    "privacy": "Data Not Collected was published; English privacy policy URL was entered. Add for Review still reported a missing Privacy Policy URL; recheck and save every localization.",
+    "screenshots": "One iPhone and one iPad screenshot were selected/uploaded and displayed counts of 1 each, but validation still reported that one or more screenshots must finish uploading. Completion is not verified.",
+    "reviewContact": "Owner supplied contact directly for Apple; latest email is admin@lucasacademy.org. Do not copy the phone into Git."
+  },
+  "ownerReleaseDecisions": {
+    "countries": [
+      "USA"
+    ],
+    "price": "FREE",
+    "copyright": "2026 Lucas Academy",
+    "manualRelease": true,
+    "iosText": "Bundled offline WEB Classic + CUV only",
+    "niv": "Deferred; not bundled"
+  },
+  "savedAppInformation": {
+    "primaryCategory": "EDUCATION",
+    "secondaryCategory": "REFERENCE",
+    "ageRating": "13+",
+    "contentRights": "Necessary rights to public-domain third-party scripture content declared.",
+    "subtitles": {
+      "en-US": "Daily Verse & Offline Practice",
+      "zh-Hans": "每日经文，离线背经"
+    }
+  },
+  "availability": {
+    "verified": "Availability (1 Country or Region): United States — Available on App Release; other countries not available.",
+    "price": "$0.00 base price confirmed.",
+    "macAndVisionPro": "Compatibility availability options unchecked for this iPhone/iPad first release; recheck saved settings before submission."
+  },
+  "machine": {
+    "ownerReportedCannotUpload": true,
+    "action": "No more Apple uploads or submission from the current computer. Continue from a different computer after the local upload check.",
+    "cause": "Not diagnosed; do not infer a network, hardware or Apple outage."
+  },
+  "privacyPolicy": {
+    "url": "https://lucasacademy.org/privacy#bible-sequence-app",
+    "productRenameLiveVerified": true,
+    "siteCommit": "803eeeecb8fd18eb6151865a2f696e8e20456c21",
+    "languages": [
+      "en",
+      "es",
+      "zh",
+      "ko",
+      "ja"
+    ],
+    "anchorPreserved": true
+  },
+  "validation": {
+    "appTestsPassed": 309,
+    "appTestFilesPassed": 44,
+    "nativeArchiveExport": "1.0.0 (5) archive/export previously passed. No new binary needed for listing edits.",
+    "ipaSha256": "bfc675f9e76a409903e089d3c698300cdbe943adbbf42081b4e0583adee37d3f",
+    "nativeIndexSha256": "72c6bd6f92f73e80b3aabea38069a9dcf59042e2371a114bec4780e549e37b2d",
+    "audioMp3FilesUnchanged": 369,
+    "handoffPrValidation": {
+      "verifiedAt": "2026-12-20T05:48:52.578093+00:00",
+      "appTests": 309,
+      "appTestFiles": 44,
+      "preflightTests": 12,
+      "webProductionBuild": "passed",
+      "localReleasePreflight": "passed",
+      "blockedComputerUploadPreflight": "expected refusal verified; no upload performed",
+      "nativeBinary": "Previously exported and owner-tested 1.0.0 (5); unchanged runtime code during handoff preparation. No binary upload in this PR task."
+    }
+  },
+  "web": {
+    "published": true,
+    "url": "https://bible.lucasacademy.org/",
+    "workerVersion": "8529755b-fa23-48f6-81fd-c86b9559e350"
+  },
+  "remaining": [
+    "Use a different computer and complete the upload preflight.",
+    "Save Chinese description, keywords and support URL from listing.json; reload and compare persisted values.",
+    "Save privacy policy URL for all listed localizations; verify the existing Data Not Collected label.",
+    "Verify both required screenshot slots finish processing; replace/retry from the new computer only if needed.",
+    "Recheck build 5, US-only, free, manual release and review contact in Apple.",
+    "Add for Review, resolve actual validation errors, then Submit for Review and verify Waiting for Review. Do not automatically publish."
+  ],
+  "privateArtifacts": "Archives, IPA, signing material and full logs stay in gitignored build/app-store/. They are not required to select the already processed build 5 on another computer."
+}

@@ -1,13 +1,27 @@
-# Distribution — Bible Sequence as a native app
+# Distribution — Bible Memory for iPhone and iPad
 
-Status as of 2026-11-23: **the iOS code is in the repository and runs.** P1
-(build targets, platform layer, bundled WEB + CUV editions) and P2 (the
-Capacitor iOS project) were written 2026-09-28/29, then ported onto current
-main on 2026-11-23 together with everything that landed in between (Guess
-Letters, Next Word, the 默写 Practice option, recorded narration). What is left
-before the first TestFlight upload is on the owner's side (§4): Apple's
-approval of the organization enrollment, the $99 fee, the App Store Connect
-record, and signing Xcode into the organization account. Then P3 (CI).
+Current status: **2026-12-20 UTC / 2026-12-19 PST**. **1.0.0 (5)** is processed
+in TestFlight and the owner confirmed successful physical-device testing.
+Formal App Review is **not submitted**. The owner paused work because the
+current computer cannot upload and requested continuation on another computer.
+Do not retry uploads from the blocked computer.
+
+Start with the [current handoff](app-store/HANDOFF.md),
+[release state](app-store/release-state.json), and [public listing](app-store/listing.json).
+The last Add for Review attempt reported missing Chinese fields, a missing
+privacy-policy URL, and screenshots that had not finished processing. Earlier
+fill/save/upload acknowledgements do not establish that those issues are resolved.
+
+The saved App Store title is **Bible Memory | Lucas Academy**; the interface
+uses **Bible Memory**. Bundle ID stays `org.lucasacademy.biblesequence`; itch keeps
+its branding. First release is US-only, free, no IAP, copyright **2026 Lucas Academy**,
+and manual release. Offline WEB Classic + CUV remains the iOS content decision.
+The privacy-page product rename is now published with the existing anchor preserved.
+
+Run `npm run ios:preflight` and follow its machine check before uploading.
+Current screenshots and their hashes are versioned under `docs/app-store/`.
+Signed archives, IPA, private contacts and full logs remain outside Git.
+Older dated checks below are historical; the current handoff takes precedence.
 
 Checked on 2026-11-23, on the ported build:
 
@@ -33,7 +47,7 @@ Two things differ between the app and the web site by design:
 - **Copy link shares the public web address** (`bible.lucasacademy.org/?passage=…`),
   because the app's own address means nothing outside the app.
 
-Bible Sequence ships from **one codebase** as:
+The project ships from **one codebase** as:
 
 | Target | `VITE_DIST_TARGET` | Output | Channel | Status |
 | --- | --- | --- | --- | --- |
@@ -55,9 +69,10 @@ free app; see §1). Nothing in the code refers to them.
    keeps the app eligible for Apple's nonprofit fee waiver later.
 2. **App v1 is fully offline.** The complete public-domain **WEB** and
    **CUV** Bibles ship inside the app as per-book files (`public/web/`,
-   `public/cuv/`, ~7.6 MB), so **Challenge and Pick a Verse both work with no
-   network**, in English and 中文. Daily Verse, Daily Scrabble, Word Search and
-   every licensed translation (NIV, NIrV, NASB 2020, CCB, CCBT, KLB) are off
+   `public/cuv/`, ~7.6 MB), so **Challenge, Pick a Verse and Daily Verse work with no
+   network**, in English and 中文. Daily Verse rotates short, complete verses
+   from the existing bilingual collection by device calendar date (owner
+   requested 2026-12-11). Daily Scrabble, Word Search and every licensed translation (NIV, NIrV, NASB 2020, CCB, CCBT, KLB) are off
    because they need `/api/*` on the Worker and YouVersion's terms for native
    apps are unverified. Revisit licensed text in v2 only after checking
    YouVersion Platform terms.
@@ -82,7 +97,7 @@ free app; see §1). Nothing in the code refers to them.
 
   | flag | web | itch | ios |
   | --- | --- | --- | --- |
-  | `dailyVerse` (Daily Verse / Scrabble / Word Search tabs) | on | off | off |
+  | `dailyVerse` | on (Worker) | off | on (bundled rotation) |
   | `pickVerse` (Pick a Verse tab, `?passage=` links) | on | off | on |
   | `localTranslations` (English / 中文 between bundled WEB and CUV) | on | off | on |
   | `licensedTranslations` (NIV… via the Worker) | on | off | off |
@@ -135,7 +150,7 @@ free app; see §1). Nothing in the code refers to them.
 ### P2 — iOS project (done)
 
 - `capacitor.config.ts`: `appId` `org.lucasacademy.biblesequence`, `appName`
-  "Bible Sequence", `webDir: 'dist-native'`. No `server.url`, no cleartext,
+  "Bible Memory", `webDir: 'dist-native'`. No `server.url`, no cleartext,
   no allowNavigation.
 - `npx cap add ios --packagemanager SPM` — Swift Package Manager, so the Mac
   needs no CocoaPods/Ruby. `ios/` is committed (Xcode project, Info.plist,
@@ -246,8 +261,11 @@ Academy as seller and the copyright line as decided there.
 
 ## 4. Owner checklist — P0 (things only you can do)
 
-Status as of 2026-11-23. Open: Apple's approval of the enrollment and the
-$99 fee, the App Store Connect record, Xcode signing.
+Current status (2026-12-11): the owner reports registration complete and
+Xcode signed into the Lucas Academy team. Organization membership is verified active through December 11, 2027; the
+owner accepted the first-use App Store Connect terms. The explicit Bundle ID
+is registered. The first signed archive stopped because no development
+devices are registered; the owner will connect an iPhone later.
 
 Free, start now
 
@@ -273,23 +291,14 @@ Free, start now
 
 Costs money
 
-- [ ] **Apple Developer Program, Organization, $99.** Enrollment submitted
-      2026-11-22. Apple then replied asking for verification documents
-      (owner-reported 2026-11-23): the applicant's photo ID, proof of
-      employment, the Articles of Incorporation, and IRS documents for a
-      nonprofit. Provide them the way Apple's message says; the corporate
-      originals are in la-org `private/`. Apple will email how to finish once
-      it has verified the Account Holder's authority to sign for the
-      organization. Watch the admin@ mailbox and the organization phone.
-      Check status at
-      developer.apple.com/account; to follow up use
-      developer.apple.com/contact › Membership and Account › Program
-      Enrollment and quote the Enrollment ID (kept, with the D-U-N-S, in
-      la-org `private/Corporate/Apple-Developer/`, never here). When the
-      approval arrives, pay the $99 from the corporate account if it has a
-      card; otherwise record it as an advance (see §3).
-- [ ] After approval: in App Store Connect create the app record (bundle id
-      `org.lucasacademy.biblesequence`). The CI API key can wait for P3.
+- [x] **Organization registration** — owner confirmed complete 2026-12-11.
+      Original enrollment was submitted 2026-11-22; verification documents
+      were requested 2026-11-23. Membership payment/fee-waiver status and the
+      latest agreements have not been independently inspected in this task.
+- [ ] In App Store Connect, create or verify **Bible Memory**, iOS,
+      primary language English (U.S.), SKU `BIBLE-MEMORY-IOS`, bundle ID
+      `org.lucasacademy.biblesequence`. Exact-name availability is verified
+      only when the app record saves successfully. The CI API key can wait.
 
 Assets
 
@@ -324,22 +333,23 @@ Code side, not yours
 
 | Field | Value |
 | --- | --- |
-| Name | Bible Sequence |
-| Subtitle | Remember the Word. Restore the Verse. |
+| Name | Bible Memory \| Lucas Academy (28 characters; verified saved) |
+| Subtitle | Daily Verse & Offline Practice (30 characters; limit 30) |
 | Seller | Lucas Academy |
 | Price | Free, no IAP |
-| Primary category | Education (secondary: Games › Word or Reference) |
-| Age rating | 4+ (no objectionable content; answer "No" to every questionnaire item) |
+| Primary category | Education (secondary: Reference) |
+| Age rating | 13+, calculated from the completed questionnaire against the entire bundled Bible; see current handoff for responses. |
 | Privacy nutrition label | **Data Not Collected** |
-| Privacy policy URL | https://lucasacademy.org/privacy.html#bible-sequence-app |
+| Privacy policy URL | https://lucasacademy.org/privacy#bible-sequence-app |
 | Support URL | https://lucasacademy.org/contact |
-| Copyright | per §3 IP decision |
-| Review notes | "Fully offline scripture-memory game. No account, no sign-in, no network calls, no purchases. Scripture text is public domain (World English Bible, Chinese Union Version). Tap Play on the Pick a Verse tab, or Begin challenge." |
+| Copyright | 2026 Lucas Academy, confirmed by owner for this release; broader §3 policy work is separate. |
+| Review notes | Copy the current notes from `app-store/listing.json`; optional external links open online, gameplay is offline. |
 | Export compliance | uses no encryption beyond OS HTTPS (none at all) → "No" |
 | Content rights | public-domain text only |
 
-Timing: Apple review is usually 1–3 days; a first submission can take longer.
-TestFlight external testing needs its own (lighter) review.
+Use **manual release** for the first version. A TestFlight upload and an
+App Review submission are separate steps. Do not assume a review turnaround.
+Keep the app in preparation until the exact physical-device build passes review.
 
 ---
 
@@ -361,3 +371,307 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
 
 Bump `version` in `package.json` before each release build; the sync script
 pushes it into the Xcode project.
+
+
+## 7. First-release handoff (2026-12-11)
+
+1. In Xcode, open `ios/App/App.xcodeproj`, select **App → Signing &
+   Capabilities**, enable automatic signing, and select **Lucas Academy**.
+   Keep team identifiers, certificates, profiles and keys out of Git.
+   The Xcode scheme is **App**; the installed display name is **Bible Memory**.
+2. Register the explicit bundle ID if needed, then save the App Store Connect
+   record using the fields in `app-store/metadata.json`. Check the exact name
+   rather than silently choosing a different one if Apple reports a conflict.
+   The Account Holder must personally accept any pending legal agreements.
+3. Run `npm run ios:sync`, select **Any iOS Device (arm64)** and **Product →
+   Archive**, then **Distribute App → App Store Connect → Upload**. Wait for
+   processing and verify version/build in TestFlight. No CI setup is needed
+   for this first manual upload.
+4. Install that exact build on physical iPhone/iPad. Check offline WEB and
+   CUV gameplay, Chinese keyboard/dictation, English/Chinese device speech,
+   sound effects, certificate share/save, optional links and saved settings
+   after force quit. Simulator images and a successful compile do not prove
+   physical-device speech or audio quality.
+5. Apply and publish the prepared privacy-page rename. Its old
+   `#bible-sequence-app` anchor intentionally remains valid. Check the actual
+   public page after publication. Upload the current screenshots and localized
+   listing; **no app preview video is required for this release**.
+6. Complete App Privacy, age rating, content rights, release regions and any
+   applicable regional declarations. Enter App Review contact details privately
+   in App Store Connect, and confirm the copyright/IP decision from §3.
+7. Select the processed build, save **Manually release this version**, review
+   every required field, then **Add for Review → Submit for Review** when the
+   owner requests submission. After approval, public release remains a
+   separate owner decision.
+
+Current Apple references, checked 2026-12-11:
+
+- [New app record](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
+- [App information and field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)
+- [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- [Age rating questionnaire](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
+- [SDK requirements](https://developer.apple.com/support/upcoming-requirements/)
+
+The installed Xcode 26.6 / iOS SDK 26.5 meets Apple's published Xcode 26 / iOS
+26 SDK upload minimum. SDK version and the app's minimum supported OS are
+separate: the app currently targets iOS 15 and later.
+
+
+### Native home revision requested 2026-12-11
+
+The native home opens on **Daily Verse** and has only three tabs: Daily Verse,
+Pick a Verse, Challenge. It uses a small title, a language button, Settings,
+one primary action, and a compact practice-options button. Book/chapter/verse
+controls remain on Pick a Verse; difficulty/game controls, copy link, sound and
+information links live in accessible sheets. The web home now shares the app layout; the itch home keeps its existing layout. Native guess results omit the explanatory lesson paragraph.
+
+Daily Verse uses the existing bilingual curated references and bundled WEB/CUV
+book files. It picks a complete short verse, never truncates Scripture, keeps the
+same reference across languages, advances by the device date and refreshes when
+the app returns to the foreground. It makes no Worker/API calls. The native daily
+practice respects the chosen difficulty, including untimed Practice.
+
+Verification: 292 tests pass (39 files); native sync, simulator build, unsigned
+arm64 Release build, and the web build pass. At 320×568, Daily Verse in English
+and Chinese, Pick a Verse and Challenge have equal viewport/content heights,
+with the primary action visible. Current simulator screenshots and the exact-file
+receipt belong in `build/app-store/2026-12-11/`; earlier screenshots are stale.
+
+
+Apple portal progress (2026-12-11): the explicit App ID
+`org.lucasacademy.biblesequence`, description **Bible Memory**, is registered.
+The owner accepted the App Store Connect first-use terms. An attempted app
+record creation was rejected because **Bible Memory** is already in use; the
+form is preserved while the owner chooses a distinguishable store title. This
+is not an App Review rejection. No app record, signed upload, review submission
+or public release has succeeded yet. The owner will connect the iPhone later.
+
+
+### Shared web/app design and result sharing (2026-12-11)
+
+The owner selected **Bible Memory | Lucas Academy** as the App Store title and
+saved the app record (Apple app ID 6846208396). The saved title and Bundle ID
+were verified in App Store Connect. The short interface and installed display
+name remain **Bible Memory**. No signed build has been uploaded or submitted.
+
+Web and iOS now share `src/components/Home.tsx` and `src/home.css`, with larger
+home controls and Scripture text matching the game's reading scale. All game
+screens and exported certificates use the same warm white, pine and sage palette.
+The web home keeps its licensed editions and Korean selection in the Bible-edition
+sheet; Daily Scrabble and Word Search remain available in daily practice options.
+Only the existing public-domain editions and local daily rotation appear on iOS.
+
+Completion screens now include **Share**: completed levels, challenge certificates,
+Guess Letters/Next Word, Daily Scrabble and Word Search. Results include the
+reference, score where available, and a public Bible website link. iOS uses the
+Capacitor system share sheet. Browsers use Web Share when available, then clipboard
+copy, with selectable text if clipboard access is unavailable. Cancellation leaves
+the result screen in place and does not copy or send anything automatically.
+
+
+Latest validation: **303 tests pass (41 files)**, including native/system sharing,
+clipboard fallback, cancellation, manual-copy fallback, public result links, the
+web translation picker and daily word-game access. The shared palette and large
+type pass native/web builds. Completion statistics use two columns and result
+actions use two columns so Share does not push Continue below the small screen.
+Latest screenshots and validation are in `build/app-store/2026-12-11/type-and-theme/`.
+
+
+Web publication verified 2026-12-11 at https://bible.lucasacademy.org/.
+Cloudflare Worker version: `043eb58d-6b18-40a4-b143-998ff3948da0`.
+The live page has the saved title, three-tab large-type home, warm-white/pine
+palette and completed-level Share action. At 320×568 both Share and Continue
+are visible. Direct command-line asset reads receive HTTP 403, so byte-for-byte
+public asset verification is not claimed; browser behavior was verified directly.
+All 350 existing narration MP3s match the source files in the web bundle; the
+publication uploaded 11 changed frontend assets and reused existing audio.
+No narration files, approval records, Worker API code, or R2 objects changed.
+
+### Physical-device preparation (2026-12-18)
+
+A wired physical iPhone 15 running iOS 18.7.8 is paired and recognized by
+Xcode. The owner enabled Developer Mode and restarted the phone. Automatic
+signing registered the device and created a development profile authorizing it.
+The signed Release build (1.0.0, build 1) installed successfully. Signature,
+profile/device authorization and all 182 bundled web files were verified.
+
+The initial launch was denied because the phone was locked. The owner later
+confirmed that the app runs normally and that speech and Share work on this
+build. The owner also reported a Daily Verse language-switch issue, addressed
+in build 2 below. Keyboard and the exact TestFlight build remain to be checked.
+
+A signed archive is ready at
+`build/app-store/2026-12-18-171952/BibleMemory-signed.xcarchive`.
+Its signature and bundled web files pass verification. The installation receipt
+is `device-install-validation.json` in that folder. The archive currently uses
+development signing and must be re-signed for distribution during App Store
+Connect export. Build 1 was not uploaded to TestFlight or submitted for review.
+
+### Daily Verse language-switch fix and TestFlight upload (2026-12-18)
+
+The Daily Verse fetch effect stored a loading flag whose reset could be skipped
+when a language switch or a completed response cancelled the old effect.
+The verse could be visible while Practice verse stayed disabled. Loading now
+derives from the selected edition/date and its loaded verse, so an obsolete
+request cannot leave the button stuck. Two integration regressions failed on
+the previous code and pass after the fix: six English/Chinese round trips and
+returning to a ready English verse during an interrupted Chinese load, including
+a late cancelled response. Both tests actually enter practice.
+
+All **305 tests pass in 42 files**. Native sync, web build, signed archive and
+App Store distribution export pass for **1.0.0 (2)**. Distribution signature,
+non-debugging entitlements, iPhone/iPad support, privacy manifest, version/build
+and all 182 bundled web files were verified before upload. The connected iPhone
+was updated to development-signed build 2 without uninstalling the app.
+
+Apple accepted the TestFlight upload at **2026-12-18 19:17:37 PST** and returned
+**Upload succeeded; uploaded package is processing**. App Store Connect was
+then verified to show **1.0.0 (2), Binary State Validated**, the matching Bundle
+ID, iPhone/iPad support, included symbols and no non-exempt encryption. The build
+has zero testing groups and zero individual testers; no invitations were sent.
+No App Review submission or public release was performed.
+The owner confirmed speech/Share on build 1; that is not
+recorded as approval of the later build 2 fix or the exact TestFlight build.
+
+The fix is also live at https://bible.lucasacademy.org/ under Worker version
+`241009ac-ad46-4c54-b654-d7b07eb44135`. The browser loaded Chinese and English
+Daily Verse, kept Practice verse enabled after switching, and entered practice.
+
+Archive, exported IPA, upload log, test report and exact-file receipt are in
+`build/app-store/2026-12-18-build2/`; see `release-status.json`. Apple also sent
+an informational warning that SDK 27 becomes required in April 2027; the current
+SDK 26.5 upload was accepted.
+
+### Owner TestFlight tester setup (2026-12-18)
+
+The owner explicitly requested adding their personal email for testing. The
+only eligible internal tester is the existing organization Account Holder.
+The requested email was added successfully to the external **Owner Testing**
+group; App Store Connect initially showed one tester and **No Builds Available**. The
+prerequisite **Lucas Academy Internal** group exists with no testers/builds and
+automatic distribution disabled. No App Store Connect user role was added.
+
+The first external Beta review required a contact phone number, which was not
+in the prepared metadata or known project contact details. The owner entered
+it directly in App Store Connect and explicitly requested submission. The
+wizard accepted the contact information; the number was not copied locally.
+The English What to Test notes cover offline play, repeated language changes,
+speech, sound effects, sharing, certificate saving and retained settings.
+
+**TestFlight Beta review has been submitted for 1.0.0 (2)**. App Store Connect
+now shows **Waiting for Review**, and **Owner Testing** has **1 tester and
+1 build**. Automatically notify testers was enabled on submission. No public
+invitation link was created. Invite delivery and availability through
+TestFlight are not yet confirmed; no production App Review submission or public
+release was performed. Private tester details and recoverable form text are recorded in
+`build/app-store/2026-12-18-build2/external-testing.json`.
+
+### Compact guessing and result screens (2026-12-19)
+
+The owner confirmed that TestFlight build 2 is available and has been tested.
+App Store Connect also shows build 2 as **Testing** in **Owner Testing**.
+
+Build **1.0.0 (3)** simplifies Guess Letters and Next Word: a flat reading area,
+compact progress, a quiet 44×44 sound control, large Scripture and choices, and
+no repeated prompts or explanatory paragraphs. A long passage scrolls within
+the reading area, keeping choices visible. The completed game summarizes
+accuracy and guesses; Read verse reveals the intact passage on demand.
+Level results remove duplicate stat cards. Certificate results show a compact
+summary with Share, Save, Play again and Home. Save still exports the full
+certificate, now with the current Bible Memory name and filename.
+
+All **305 tests pass in 42 files**. TypeScript, native sync, web build, signed
+archive and App Store distribution export pass. All 180 native web files match
+the exported IPA. Before/after screenshots at matching viewport/state, long
+English/Chinese passage checks, small-screen geometry and native simulator
+safe-area captures are in `build/app-store/2026-12-19-ui/`; see `ui-review.md`.
+These checks do not replace owner testing of the exact TestFlight build or a
+complete accessibility audit.
+
+The shared web changes are live at https://bible.lucasacademy.org/ under Worker
+version `b32ecdc6-875e-48e5-88a2-35cb8c76fcce`. Actual online play verified all
+guessing result actions at 320×568 without page scrolling and a 44×44 sound
+target. All 369 existing audio MP3s, including 350 narration clips, match the web
+bundle; no audio was regenerated. Direct public asset reads still receive 403,
+so byte-for-byte verification of the public CDN is not claimed.
+
+Apple accepted build 3 at **2026-12-19 19:58:46 PST**. Processing completed and
+the new build was assigned to **Owner Testing** (one tester). The Beta submission
+action completed with automatic tester notification enabled; App Store Connect
+now shows **Testing**. Owner installation/review of build 3 is not yet confirmed.
+The distribution receipt, upload log, screenshots and source snapshot are
+retained in that release folder. Formal App Review and public iOS release
+have not been performed. The store listing still needs its metadata,
+current screenshots, privacy/age answers, territories, copyright and review
+contact finalized; the release option is not yet switched to manual in the UI.
+
+### One shared completion screen; offline first release retained (2026-12-19)
+
+The owner removed the separate guessing completion page. Guess Letters and
+Next Word now transition directly from the final answer to the same
+`LevelComplete` screen used by verse practice and Challenge. Mistakes and stars
+use the existing scoring rules; Share retains the guessing-mode verse link,
+Listen reads the full original passage, and Pick another verse returns to the
+picker. Guessing never unlocks or advances Challenge levels. The former
+accuracy/guesses panel, Read verse disclosure and duplicate replay actions are
+removed.
+
+The owner considered online Daily Verse/NIV, then explicitly chose the offline
+first release. iOS keeps bundled WEB/CUV and the device-date Daily Verse rotation;
+no online edition or automatic YouVersion fetch was added. The existing web
+edition continues to offer its online translations and daily source.
+YouVersion's current caching guidance says not to bulk download or permanently
+store licensed Bible text; an API integration alone does not establish offline
+redistribution rights. NIV offline rights remain unverified and NIV is not
+bundled. No new terms were accepted and no NIV download was made.
+
+Build **1.0.0 (4)** passes **307 tests in 43 files**, TypeScript, native sync,
+simulator compilation, signed archive and distribution export. Two App-level
+regressions cover English letters and Chinese Next Word, score, full-passage
+speech, sharing, return to the picker and unchanged Challenge progress. Real
+browser play at 320×568 shows one shared success page with all actions visible
+and no page overflow. The web change is live under Worker version
+`db430759-8c55-4316-847b-85ed6c80b737`. Evidence and the upload status belong in
+`build/app-store/2026-12-19-build4/`. Formal App Review remains unsubmitted.
+
+Reference: https://developers.youversion.com/guides/caching
+
+Apple accepted build 4 at **2026-12-19 20:32:20 PST**. Processing completed,
+the Beta submission action succeeded, and App Store Connect shows **Testing**
+for **Owner Testing** (one tester), with automatic tester notification enabled.
+The owner has not yet confirmed installing/reviewing this exact build. No
+production App Review submission or public iOS release was performed.
+
+### Remove the completed-board flash (2026-12-19, build 5)
+
+The previous result-page merge left a second path: Rebuild still rendered its
+finished board for 650 ms before success. Guessing also advanced its local
+state to a finished board before notifying the parent. The final correct
+selection now hands the result directly to the parent in both components,
+without committing a completed board. Scoring, victory audio in the tap gesture,
+intermediate verse sections and failure feedback retain their existing behavior.
+A resolved guard prevents duplicate completion callbacks.
+
+Two new App regressions inspect React's committed DOM for Practice and Challenge
+and require success synchronously after the final click, without a wait or timer
+advance. Both fail with the old 650 ms implementation and pass after the fix.
+Guessing tests also verify that a completed board is never rendered even when
+the parent's callback is deferred. All **309 tests pass in 44 files**. Native
+sync, simulator compilation, signed archive and App Store distribution export
+pass for **1.0.0 (5)**; all 180 bundled frontend files match the exported IPA.
+
+The web fix is live under Worker version
+`8529755b-fa23-48f6-81fd-c86b9559e350`. Online Rebuild and offline-preview Chinese
+Next Word were checked through actual UI actions. The browser capture API waits
+for stabilization, so its settled screenshots do not prove the old transient
+frame; `capture-limit.txt` records that limit. Regression logs and release state
+are in `build/app-store/2026-12-19-build5/`. Apple accepted the upload at
+**2026-12-19 20:56:26 PST**. Formal App Review remains unsubmitted.
+
+Build 5 is now processed and **Testing** in **Owner Testing** (one tester),
+with automatic tester notification enabled. The same build was also run through
+Level 0 on an iPhone 17 Pro Max simulator; success and its actions are visible.
+The owner subsequently confirmed this exact build passed testing and authorized
+formal App Review. Submission was then paused for a different computer; see the
+[current handoff](app-store/HANDOFF.md) for completed settings and remaining
+Apple validation errors. No further binary upload is needed for those listing edits.

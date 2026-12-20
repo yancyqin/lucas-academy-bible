@@ -45,7 +45,7 @@ describe('build feature flags', () => {
       target: 'ios',
       itchBuild: false,
       offline: true,
-      dailyVerse: false,
+      dailyVerse: true,
       pickVerse: true,
       licensedTranslations: false,
       localTranslations: true,

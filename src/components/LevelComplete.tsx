@@ -5,6 +5,7 @@ import type { BuiltLevel } from '../game/build';
 // MAX_LEVEL is used only to decide the final "Finish" vs "Continue" label.
 import type { Narrator } from '../audio/speech';
 import { Stars } from './Stars';
+import { ShareButton } from './ShareButton';
 
 interface LevelCompleteProps {
   level: BuiltLevel;
@@ -15,6 +16,7 @@ interface LevelCompleteProps {
   modeLabel?: string;
   continueLabel?: string;
   onListen?: () => void;
+  shareUrl?: string;
 }
 
 export function LevelComplete({
@@ -26,6 +28,7 @@ export function LevelComplete({
   modeLabel,
   continueLabel,
   onListen,
+  shareUrl,
 }: LevelCompleteProps) {
   const [speaking, setSpeaking] = useState(false);
   const nextLevel = level.level + 1;
@@ -58,9 +61,9 @@ export function LevelComplete({
       role="region"
       aria-label={`${modeLabel ?? `Level ${level.level}`} complete`}
     >
-      <div className="card center-col celebrate">
-        <p className="eyebrow">{modeLabel ?? `Level ${level.level}`} · Complete</p>
-        <Stars value={stars} animate size={40} />
+      <div className="card center-col celebrate result-panel">
+        <p className="eyebrow">{modeLabel ?? `Level ${level.level}`}</p>
+        <Stars value={stars} animate size={32} />
         <h1 className="title-xl" style={{ fontSize: 'clamp(1.8rem, 6vw, 2.6rem)' }}>
           {praise}
         </h1>
@@ -69,18 +72,12 @@ export function LevelComplete({
           {level.reference}
         </p>
 
-        <div className="stat-row">
-          <div className="stat">
-            <div className="stat__num">{mistakes}</div>
-            <div className="stat__label">{mistakes === 1 ? 'mistake' : 'mistakes'}</div>
-          </div>
-          <div className="stat">
-            <div className="stat__num">{stars}/3</div>
-            <div className="stat__label">stars</div>
-          </div>
-        </div>
+        <p className="result-panel__note">
+          {mistakes} {mistakes === 1 ? 'mistake' : 'mistakes'}
+        </p>
 
-        <div className="btn-row">
+        <div className="btn-row result-actions result-actions--continue">
+          <ShareButton text={`${level.reference} · ${stars}/3 stars · ${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}`} url={shareUrl} />
           {narrator.supported &&
             (speaking ? (
               <button type="button" className="btn btn--ghost btn--sm" onClick={stopReading}>

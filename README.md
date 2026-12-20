@@ -1,6 +1,10 @@
-# Bible Sequence — Lucas Academy
+# Bible Memory — Lucas Academy
 
 **Remember the Word. Restore the Verse.**
+
+App Store release **1.0.0 (5)** is owner-tested in TestFlight. Formal submission
+is paused for a different computer. Continue from the [release handoff](docs/app-store/HANDOFF.md)
+and run `npm run ios:preflight` before any Apple upload.
 
 A calm, focused scripture-memory **test**. You get a short, length-scaled timer to
 memorize a passage; when it ends the passage hides and you rebuild it in order by
@@ -15,13 +19,15 @@ a level can serve a different verse of similar difficulty. It plays as one run: 
 game starts at Level 0 and continues until you finish or run out of hearts, then a
 final screen shows your score (percentage of hearts kept) and PASS / FAIL.
 
-The home screen **opens on Pick a Verse**: choose any book, chapter, and verse
+The app and web share a calm home with Daily Verse, Pick a Verse and Challenge.
+The web home **opens on Pick a Verse**: choose any book, chapter, and verse
 (or a short range) in the edition you are reading, choose Easy / Normal / Hard /
 Ultra / Practice, and the same sequence game is built from that passage on the spot. A link like
 `https://bible.lucasacademy.org/?passage=JHN.3.16&translation=NIV&difficulty=hard`
 plays that verse immediately — see [Pick a Verse](#pick-a-verse--play-any-passage).
 
-The home screen also has a **Daily Verse** tab. The first request for each
+The home screen also has a **Daily Verse** tab. Web daily word games live in its
+Practice options, and Bible language/edition choices live in the top edition button. The first request for each
 America/Los_Angeles calendar day asks YouVersion for that day's selection and
 turns it into a length-matched memory challenge. Players can keep the
 public-domain **WEB**, switch to **NIV**, **NIrV**, or **NASB 2020**, or play in
@@ -81,7 +87,7 @@ game. Run the personal `$itch-zip` skill to rebuild and validate the
 upload-ready archive.
 
 The iOS App Store build is `npm run build:native` (`VITE_DIST_TARGET=ios`,
-output `dist-native/`): fully offline — Challenge and Pick a Verse in the
+output `dist-native/`): fully offline — Daily Verse, Challenge and Pick a Verse in the
 bundled WEB + CUV editions — wrapped with Capacitor.
 Platform differences (file save, external links, storage) live in
 `src/platform.ts`; the plan and release checklist are in

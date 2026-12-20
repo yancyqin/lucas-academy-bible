@@ -6,6 +6,9 @@ import {
   type TranslationKey,
 } from './translation-config';
 import type { YouVersionPassage, YouVersionTranslation } from './youversion';
+import { BUILD_FEATURES } from './build-config';
+import { isLocalTranslation } from './local-bible';
+import { fetchOfflineDailyVerse, localDailyDate } from './offline-daily';
 
 export interface DailyVerse {
   date: string;
@@ -28,6 +31,10 @@ export function currentPacificDate(now = new Date()): string {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+export function currentDailyDate(now = new Date()): string {
+  return BUILD_FEATURES.offline ? localDailyDate(now) : currentPacificDate(now);
+}
+
 function isDailyVerse(value: unknown): value is DailyVerse {
   if (!value || typeof value !== 'object') return false;
   const verse = value as Partial<DailyVerse>;
@@ -48,6 +55,10 @@ export async function fetchDailyVerse(
   translation: TranslationKey,
   signal?: AbortSignal,
 ): Promise<DailyVerse> {
+  if (BUILD_FEATURES.offline) {
+    if (!isLocalTranslation(translation)) throw new Error('This edition is not available offline.');
+    return fetchOfflineDailyVerse(translation, signal);
+  }
   const params = new URLSearchParams({ translation });
   const response = await fetch(`/api/daily-verse?${params}`, {
     method: 'GET',
@@ -105,7 +116,7 @@ export function buildDailyVerse(
     abbreviation: verse.translation.abbreviation,
     title: verse.translation.title,
     copyright: verse.translation.copyright,
-    sourceLabel: 'YouVersion',
+    sourceLabel: verse.translation.source === 'bundled' ? 'eBible.org' : 'YouVersion',
     sourceUrl: verse.translation.youVersionDeepLink,
   };
 

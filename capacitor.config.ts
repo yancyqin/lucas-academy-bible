@@ -7,16 +7,16 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'org.lucasacademy.biblesequence',
-  appName: 'Bible Sequence',
+  appName: 'Bible Memory',
   webDir: 'dist-native',
   ios: {
     // Edge to edge: the page already pads for the notch and home bar with
     // env(safe-area-inset-*) (viewport-fit=cover), so an inset WebView would
     // leave a strip of native background below the page.
     contentInset: 'never',
-    // The parchment page background, shown behind the WebView while it loads.
-    backgroundColor: '#f6efe0',
-    scheme: 'Bible Sequence',
+    // Match the home background while the WebView loads.
+    backgroundColor: '#fbfaf7',
+    scheme: 'App',
   },
 };
 

@@ -16,7 +16,7 @@ const sound = {
 
 describe('Practice Mode certificate', () => {
   it('marks both the on-screen and downloaded certificate as Practice Mode', () => {
-    const { container } = render(
+    render(
       <FinalCelebration
         pass={false}
         certLevel={4}
@@ -32,13 +32,19 @@ describe('Practice Mode certificate', () => {
     );
 
     expect(screen.getByText('Practice Mode', { selector: '.verdict' })).toBeInTheDocument();
-    expect(container.querySelector('.cert__body')).toHaveTextContent(
-      /in practice mode/i,
-    );
+    expect(screen.getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    expect(screen.getByText('92%')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /download/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
     expect(downloadCertificate).toHaveBeenCalledWith(
-      expect.objectContaining({ practiceMode: true }),
+      expect.objectContaining({
+        practiceMode: true,
+        certLevel: 4,
+        clearedCount: 5,
+        scorePercent: 92,
+        reference: 'John 3:16',
+        awarded: expect.any(String),
+      }),
     );
   });
 });

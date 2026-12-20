@@ -2,6 +2,8 @@ import { BookMark } from './icons';
 import { SoundToggle } from './SoundToggle';
 import { VersePicker, type VersePickerProps } from './VersePicker';
 import type { DailyVerse } from '../daily';
+import { APP_NAME } from '../build-config';
+import type { ScriptureAttribution } from '../game/build';
 import {
   CHINESE_TRANSLATIONS,
   ENGLISH_TRANSLATIONS,
@@ -18,7 +20,8 @@ export type WelcomeTab =
   | 'scrabble'
   | 'word-search';
 
-interface WelcomeProps {
+export interface WelcomeProps {
+  attribution?: ScriptureAttribution;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onBegin: () => void;
@@ -33,7 +36,7 @@ interface WelcomeProps {
   onBeginDaily: () => void;
   onBeginScrabble: () => void;
   onBeginWordSearch: () => void;
-  /** Daily Verse / Daily Scrabble / Word Search tabs (need the Worker). */
+  /** Daily content enabled; the native home uses a bundled daily rotation. */
   dailyEnabled: boolean;
   /** The Pick a Verse tab (bundled WEB + CUV work offline). */
   pickVerseEnabled: boolean;
@@ -100,14 +103,14 @@ export function Welcome({
           <BookMark />
         </div>
         <p className="eyebrow">Lucas Academy</p>
-        <h1 className="title-xl">Bible Sequence</h1>
+        <h1 className="title-xl">{APP_NAME}</h1>
         <p className="subtitle">Remember the Word. Restore the Verse.</p>
 
         {tabStripVisible && (
           <div
             className={`welcome-tabs ${dailyEnabled ? 'welcome-tabs--five' : ''}`}
             role="tablist"
-            aria-label="Choose a Bible Sequence game"
+            aria-label={`Choose a ${APP_NAME} game`}
           >
             {pickVerseEnabled && (
               <button

@@ -61,15 +61,13 @@ describe('Pick a Verse tab', () => {
     vi.unstubAllGlobals();
   });
 
-  it('sits before Challenge in the tab strip', () => {
+  it('keeps the shared home to three tabs', () => {
     render(<App />);
 
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Daily Verse',
       'Pick a Verse',
       'Challenge',
-      'Daily Verse',
-      'Daily Scrabble',
-      'Word Search',
     ]);
   });
 
@@ -85,7 +83,7 @@ describe('Pick a Verse tab', () => {
       expect.stringContaining('/api/'),
     );
     expect(
-      screen.getByRole('button', { name: /Play John 3:16 on Normal/ }),
+      screen.getByRole('button', { name: 'Start' }),
     ).toBeInTheDocument();
   });
 
@@ -118,7 +116,7 @@ describe('Pick a Verse tab', () => {
     render(<App />);
 
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: 'Welcome' })).toBeInTheDocument(),
+      expect(screen.getByRole('main', { name: 'Welcome' })).toBeInTheDocument(),
     );
     expect(screen.getByRole('tab', { name: 'Pick a Verse' })).toHaveAttribute(
       'aria-selected',
@@ -166,14 +164,10 @@ describe('Pick a Verse tab', () => {
       await screen.findByRole('region', { name: 'Guess the Letters: John 3:16' }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bible Sequence — go to start screen' }));
-    expect(await screen.findByRole('radio', { name: /Guess Letters/ })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    expect(
-      screen.getByRole('button', { name: 'Guess the letters in John 3:16' }),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bible Memory — go to start screen' }));
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Practice options' }));
+    expect(screen.getByRole('combobox', { name: 'Game' })).toHaveValue('letters');
   });
 
   it('honours the edition a link names without saving it over the player’s choice', async () => {

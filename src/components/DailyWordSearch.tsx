@@ -7,6 +7,8 @@ import {
 } from 'react';
 import type { SoundEngine } from '../audio/sound';
 import type { DailyVerse } from '../daily';
+import { ShareButton } from './ShareButton';
+import { passageShareUrl } from '../result-share';
 import {
   buildDailyWordSearch,
   lineBetween,
@@ -336,9 +338,10 @@ export function DailyWordSearch({
         </p>
 
         {complete && (
-          <button type="button" className="btn btn--primary" onClick={onDone}>
-            Done for today
-          </button>
+          <div className="btn-row result-actions">
+            <ShareButton text={`${verse.reference} · Word Search complete`} url={passageShareUrl(verse.passageId, verse.translation.key)} />
+            <button type="button" className="btn btn--primary" onClick={onDone}>Done for today</button>
+          </div>
         )}
       </div>
     </main>

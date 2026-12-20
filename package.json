@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Bible Sequence — a scripture memorization game for Lucas Academy",
+  "description": "Bible Memory — a scripture memorization game for Lucas Academy",
   "scripts": {
     "dev": "vite",
     "dev:worker": "npm run build && npx wrangler dev",
@@ -11,6 +11,8 @@
     "build:itch": "tsc -b && VITE_DIST_TARGET=itch vite build --base=./ --outDir dist-itch && node scripts/strip_itch_assets.mjs",
     "build:native": "tsc -b && VITE_DIST_TARGET=ios vite build --base=./ --outDir dist-native",
     "ios:sync": "npm run build:native && node scripts/sync_ios_version.mjs && cap sync ios",
+    "ios:preflight": "node scripts/ios_release_preflight.mjs",
+    "test:ios-preflight": "node --test scripts/ios_release_preflight_checks.mjs",
     "ios:open": "cap open ios",
     "ios:icon": "qlmanage -t -s 1024 -o assets assets/logo.svg >/dev/null && ffmpeg -loglevel error -y -i assets/logo.svg.png -vf format=rgb24 -frames:v 1 assets/logo.png && rm assets/logo.svg.png && capacitor-assets generate --ios --iconBackgroundColor '#f6efe0' --iconBackgroundColorDark '#16233b' --splashBackgroundColor '#f6efe0' --splashBackgroundColorDark '#16233b'",
     "package:itch": "npm run build:itch && cd dist-itch && zip -FSrq ../lucas-academy-bible-itch.zip .",
